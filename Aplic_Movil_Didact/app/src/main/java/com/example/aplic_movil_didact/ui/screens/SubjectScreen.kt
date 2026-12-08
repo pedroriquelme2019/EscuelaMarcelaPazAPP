@@ -65,9 +65,15 @@ import com.example.aplic_movil_didact.di.AppViewModelProvider
 import com.example.aplic_movil_didact.ui.components.BotonRebote
 import com.example.aplic_movil_didact.ui.components.EstadoChip
 import com.example.aplic_movil_didact.ui.components.NotaBadge
+<<<<<<< HEAD
 import com.example.aplic_movil_didact.viewmodels.AsignaturaViewModel
 import com.example.aplic_movil_didact.viewmodels.TareaConEstado
 import com.example.aplic_movil_didact.viewmodels.UnidadConTareas
+=======
+import com.example.aplic_movil_didact.utils.Notas
+import com.example.aplic_movil_didact.viewmodels.ContentViewModel
+import com.example.aplic_movil_didact.viewmodels.SesionUsuario
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.absoluteValue

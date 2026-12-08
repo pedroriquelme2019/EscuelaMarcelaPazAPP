@@ -28,6 +28,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
+<<<<<<< HEAD
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
@@ -55,6 +56,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+=======
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -69,10 +76,21 @@ import com.example.aplic_movil_didact.ui.components.CampoTexto
 import com.example.aplic_movil_didact.ui.components.EstadoChip
 import com.example.aplic_movil_didact.ui.components.FotoMiniatura
 import com.example.aplic_movil_didact.ui.components.NotaBadge
+<<<<<<< HEAD
 import com.example.aplic_movil_didact.ui.components.rememberTomarFoto
 import com.example.aplic_movil_didact.ui.components.sacudir
 import com.example.aplic_movil_didact.utils.formatoFecha
 import com.example.aplic_movil_didact.viewmodels.TareaViewModel
+=======
+import com.example.aplic_movil_didact.utils.formatoFecha
+import com.example.aplic_movil_didact.viewmodels.ContentViewModel
+import com.example.aplic_movil_didact.viewmodels.SesionUsuario
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
+
+/** Envoltorio para distinguir "cargando" (null) de "no hay entrega" (Carga(null)). */
+private data class CargaEntrega(val entrega: EntregaEntity?)
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
 
 /**
  * Entrega de una tarea. Además de escribir, el estudiante puede:
@@ -88,9 +106,26 @@ fun TaskScreen(
     onVolver: () -> Unit,
     vm: TareaViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
+<<<<<<< HEAD
     LaunchedEffect(tareaTitulo, asignatura, unidad) { vm.cargar(tareaTitulo, asignatura, unidad) }
     val estado by vm.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+=======
+    var respuesta by rememberSaveable { mutableStateOf("") }
+    var archivoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
+    var nombreArchivo by rememberSaveable { mutableStateOf<String?>(null) }
+    var enviando by remember { mutableStateOf(false) }
+    val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+
+    // Punto 7: se consulta en la BD si este estudiante ya entregó esta tarea.
+    // Así el bloqueo se mantiene aunque salga de la pantalla, cierre sesión o cierre la app.
+    val carga by remember(sesion.email, asignatura, unidadTitulo, tareaTitle) {
+        contentViewModel.getEntregaDeEstudiante(sesion.email, asignatura, unidadTitulo, tareaTitle)
+            .map { CargaEntrega(it) }
+    }.collectAsStateWithLifecycle(initialValue = null)
+
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
     val context = LocalContext.current
 
     LaunchedEffect(estado.mensaje, estado.mensajeError) {
@@ -244,6 +279,50 @@ fun TaskScreen(
                         icono = Icons.AutoMirrored.Filled.Send,
                         modifier = Modifier.fillMaxWidth().height(50.dp)
                     )
+<<<<<<< HEAD
+=======
+
+                    Button(
+                        interactionSource = btnInteraction,
+                        onClick = {
+                            // Activa la vibración háptica del dispositivo
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            enviando = true
+                            contentViewModel.entregarTarea(
+                                estudianteEmail = sesion.email,
+                                estudianteNombre = sesion.nombre,
+                                asignatura = asignatura,
+                                unidadTitulo = unidadTitulo,
+                                tareaTitle = tareaTitle,
+                                respuestaTexto = respuesta,
+                                nombreArchivo = nombreArchivo
+                            ) { guardada ->
+                                enviando = false
+                                if (!guardada) {
+                                    scope.launch {
+                                        snackbarHostState.showSnackbar("Esta tarea ya estaba entregada, no se puede volver a subir.")
+                                    }
+                                }
+                                // Si se guardó, el Flow de la BD cambia solo a la vista "Tarea entregada"
+                            }
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .graphicsLayer {
+                                scaleX = btnScale
+                                scaleY = btnScale
+                            },
+                        enabled = !enviando && (respuesta.isNotBlank() || archivoUri != null)
+                    ) {
+                        if (enviando) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text("Entregar tarea")
+                        }
+                    }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
                 }
             }
         }

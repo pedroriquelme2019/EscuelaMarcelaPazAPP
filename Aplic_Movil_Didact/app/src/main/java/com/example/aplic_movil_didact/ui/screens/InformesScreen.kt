@@ -20,6 +20,7 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
+<<<<<<< HEAD
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
@@ -48,10 +49,16 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+=======
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+<<<<<<< HEAD
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.aplic_movil_didact.data.local.entity.InformeEntity
 import com.example.aplic_movil_didact.di.AppViewModelProvider
@@ -62,6 +69,15 @@ import com.example.aplic_movil_didact.ui.components.EstadoVacio
 import com.example.aplic_movil_didact.utils.formatoFecha
 import com.example.aplic_movil_didact.viewmodels.InformesUiState
 import com.example.aplic_movil_didact.viewmodels.InformesViewModel
+=======
+import com.example.aplic_movil_didact.data.entity.InformeEntity
+import com.example.aplic_movil_didact.ui.components.EstadoChip
+import com.example.aplic_movil_didact.utils.formatoFecha
+import com.example.aplic_movil_didact.viewmodels.ContentViewModel
+import com.example.aplic_movil_didact.viewmodels.SesionUsuario
+
+private const val CURSO_COMPLETO = "Curso completo"
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
 
 /**
  * Informes pedagógicos.
@@ -77,12 +93,22 @@ fun InformesScreen(
     val estado by vm.uiState.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
 
+<<<<<<< HEAD
     LaunchedEffect(estado.mensaje) {
         estado.mensaje?.let {
             snackbar.showSnackbar(it)
             vm.mensajeMostrado()
         }
     }
+=======
+    var mostrarSolicitud by rememberSaveable { mutableStateOf(false) }
+    var informeAResponderId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var informeAVerId by rememberSaveable { mutableStateOf<Int?>(null) }
+    val informeAResponder = informes.firstOrNull { it.id == informeAResponderId }
+    val informeAVer = informes.firstOrNull { it.id == informeAVerId }
+
+    val pendientes = informes.count { !it.enviado }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
 
     Scaffold(
         snackbarHost = { SnackbarHost(snackbar) },
@@ -132,9 +158,14 @@ fun InformesScreen(
                         puedeResponder = estado.puedeResponder,
                         puedeEliminar = estado.puedeSolicitar && !informe.enviado,
                         modifier = Modifier.animateItem(),
+<<<<<<< HEAD
                         onResponder = { vm.abrirRespuesta(informe) },
                         onVer = { vm.ver(informe) },
                         onEliminar = { vm.pedirEliminar(informe) }
+=======
+                        onResponder = { informeAResponderId = informe.id },
+                        onVer = { informeAVerId = informe.id }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
                     )
                 }
             }
@@ -155,6 +186,7 @@ fun InformesScreen(
             confirmButton = { TextButton(onClick = vm::cerrarVer) { Text("Cerrar") } }
         )
     }
+<<<<<<< HEAD
     estado.informeAEliminar?.let { informe ->
         ConfirmarDialog(
             titulo = "Cancelar solicitud",
@@ -165,6 +197,33 @@ fun InformesScreen(
             onCancelar = vm::cancelarEliminar
         )
     }
+=======
+
+    informeAResponder?.let { informe ->
+        val borrador = remember(informe.id, entregas, estudiantes.size, sesion.nombre) {
+            contentViewModel.generarBorradorInforme(
+                informe = informe,
+                todasLasEntregas = entregas,
+                totalEstudiantes = estudiantes.size,
+                docente = sesion.nombre,
+                cursoCompleto = CURSO_COMPLETO
+            )
+        }
+        ResponderInformeDialog(
+            informe = informe,
+            borradorInicial = borrador,
+            onDismiss = { informeAResponderId = null },
+            onEnviar = { contenido ->
+                contentViewModel.responderInforme(informe, contenido, sesion.nombre)
+                informeAResponderId = null
+            }
+        )
+    }
+
+    informeAVer?.let { informe ->
+        VerInformeDialog(informe = informe, onDismiss = { informeAVerId = null })
+    }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
 }
 
 @Composable
@@ -227,8 +286,20 @@ private fun InformeCard(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
+<<<<<<< HEAD
 private fun SolicitarInformeDialog(estado: InformesUiState, vm: InformesViewModel) {
     var expandido by rememberSaveable { mutableStateOf(false) }
+=======
+private fun SolicitarInformeDialog(
+    opciones: List<String>,
+    onDismiss: () -> Unit,
+    onSolicitar: (String, String) -> Unit
+) {
+    var seleccion by rememberSaveable { mutableStateOf(opciones.first()) }
+    var expandido by rememberSaveable { mutableStateOf(false) }
+    var indicaciones by rememberSaveable { mutableStateOf("") }
+
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
     AlertDialog(
         onDismissRequest = vm::cerrarSolicitud,
         title = { Text("Solicitar informe pedagógico") },
@@ -271,7 +342,18 @@ private fun SolicitarInformeDialog(estado: InformesUiState, vm: InformesViewMode
 }
 
 @Composable
+<<<<<<< HEAD
 private fun ResponderInformeDialog(informe: InformeEntity, estado: InformesUiState, vm: InformesViewModel) {
+=======
+private fun ResponderInformeDialog(
+    informe: InformeEntity,
+    borradorInicial: String,
+    onDismiss: () -> Unit,
+    onEnviar: (String) -> Unit
+) {
+    var contenido by rememberSaveable { mutableStateOf(borradorInicial) }
+
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
     AlertDialog(
         onDismissRequest = vm::cerrarRespuesta,
         title = { Text("Informe · ${informe.asignatura}") },
@@ -296,3 +378,20 @@ private fun ResponderInformeDialog(informe: InformeEntity, estado: InformesUiSta
         dismissButton = { TextButton(onClick = vm::cerrarRespuesta) { Text("Cancelar") } }
     )
 }
+<<<<<<< HEAD
+=======
+
+@Composable
+private fun VerInformeDialog(informe: InformeEntity, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Informe · ${informe.asignatura}") },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                Text(informe.contenido ?: "", style = MaterialTheme.typography.bodySmall)
+            }
+        },
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Cerrar") } }
+    )
+}
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61

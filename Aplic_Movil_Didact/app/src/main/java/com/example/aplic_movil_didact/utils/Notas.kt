@@ -5,17 +5,24 @@ import java.util.Locale
 /** Utilidades para las notas (escala chilena 1.0 – 7.0). */
 object Notas {
     const val APROBACION = 4.0f
+<<<<<<< HEAD
     const val MINIMA = 1.0f
     const val MAXIMA = 7.0f
 
     /**
      * Siempre con PUNTO. Antes se usaba "%.1f".format(...) que toma
+=======
+
+    /**
+     * Siempre con PUNTO (punto 8). Antes se usaba "%.1f".format(...) que toma
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
      * el idioma del teléfono, y en español-Chile mostraba "6,5".
      */
     fun formato(nota: Float): String = String.format(Locale.US, "%.1f", nota)
 
     fun promedio(notas: List<Float>): Float? = if (notas.isEmpty()) null else notas.average().toFloat()
 
+<<<<<<< HEAD
     fun estaAprobada(nota: Float): Boolean = nota >= APROBACION
 
     /**
@@ -24,6 +31,8 @@ object Notas {
      */
     fun aDouble(nota: Float): Double = formato(nota).toDouble()
 
+=======
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
     /**
      * Limpia lo que escribe el docente: la coma se cambia por punto y se
      * descarta todo lo que no sea número o punto. Máximo 3 caracteres (ej: 6.5).
@@ -38,8 +47,17 @@ object Notas {
 
     /** Devuelve la nota si es válida (1.0 a 7.0, con punto y máximo un decimal). */
     fun parsear(texto: String): Float? {
+<<<<<<< HEAD
         if (!Regex("^[1-7](\\.\\d)?$").matches(texto.trim())) return null
         val nota = texto.trim().toFloatOrNull() ?: return null
         return if (nota in MINIMA..MAXIMA) nota else null
     }
 }
+=======
+        if (!Regex("^[1-7](\\.\\d)?$").matches(texto)) return null
+        val nota = texto.toFloatOrNull() ?: return null
+        return if (nota in 1f..7f) nota else null
+    }
+}
+
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61

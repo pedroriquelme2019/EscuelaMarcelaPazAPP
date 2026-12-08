@@ -44,6 +44,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+<<<<<<< HEAD
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.aplic_movil_didact.data.local.entity.AsignaturaEntity
 import com.example.aplic_movil_didact.di.AppViewModelProvider
@@ -51,6 +52,11 @@ import com.example.aplic_movil_didact.domain.model.Usuario
 import com.example.aplic_movil_didact.ui.components.AvatarUsuario
 import com.example.aplic_movil_didact.ui.components.EstadoChip
 import com.example.aplic_movil_didact.viewmodels.HomeViewModel
+=======
+import com.example.aplic_movil_didact.data.entity.AsignaturaEntity
+import com.example.aplic_movil_didact.viewmodels.ContentViewModel
+import com.example.aplic_movil_didact.viewmodels.SesionUsuario
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +121,7 @@ fun HomeScreen(
                     onReintentar = { vm.cargarFeriados(forzar = true) }
                 )
             }
+<<<<<<< HEAD
             item(key = "titulo") {
                 Text(
                     if (estado.puedeHabilitar) "Asignaturas del curso (toca el ojo para habilitar)" else "Asignaturas",
@@ -140,6 +147,38 @@ fun HomeScreen(
                     onClick = { onAbrirAsignatura(asignatura.id, asignatura.nombre) },
                     onToggle = { vm.toggleAsignatura(asignatura) }
                 )
+=======
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                // Calendario institucional
+                item(key = "calendario") {
+                    CalendarioInstitucionalCard(feriados = estadoRemoto.feriados)
+                }
+
+                // Encabezado de asignaturas
+                item(key = "titulo_asignaturas") {
+                    Text("Mis asignaturas", style = MaterialTheme.typography.titleLarge)
+                }
+
+                // Asignaturas
+                items(asignaturas, key = { it.id }) { asignatura ->
+                    AsignaturaCard(
+                        modifier = Modifier.animateItem(),
+                        asignatura = asignatura,
+                        esUTP = esUTP,
+                        onClick = {
+                            if (asignatura.habilitada || esUTP) {
+                                onSubjectClick(asignatura.id, asignatura.nombre)
+                            }
+                        },
+                        onToggle = { contentViewModel.toggleAsignatura(asignatura) }
+                    )
+                }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
             }
         }
     }
@@ -206,8 +245,20 @@ private fun AsignaturaCard(
                     )
                 }
             } else {
+<<<<<<< HEAD
                 Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+=======
+                Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
             }
         }
     }
 }
+<<<<<<< HEAD
+=======
+
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61

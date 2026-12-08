@@ -1,6 +1,15 @@
 package com.example.aplic_movil_didact.ui.screens
 
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -9,100 +18,107 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Assignment
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Description
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.ExtendedFloatingActionButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.aplic_movil_didact.data.entity.EntregaEntity
-import com.example.aplic_movil_didact.data.entity.InformeEntity
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.aplic_movil_didact.data.local.entity.InformeEntity
+import com.example.aplic_movil_didact.di.AppViewModelProvider
+import com.example.aplic_movil_didact.ui.components.CampoTexto
+import com.example.aplic_movil_didact.ui.components.ConfirmarDialog
 import com.example.aplic_movil_didact.ui.components.EstadoChip
-import com.example.aplic_movil_didact.ui.components.Notas
-import com.example.aplic_movil_didact.ui.components.formatoFecha
-import com.example.aplic_movil_didact.viewmodels.ContentViewModel
-import com.example.aplic_movil_didact.viewmodels.SesionUsuario
-
-private const val CURSO_COMPLETO = "Curso completo"
+import com.example.aplic_movil_didact.ui.components.EstadoVacio
+import com.example.aplic_movil_didact.utils.formatoFecha
+import com.example.aplic_movil_didact.viewmodels.InformesUiState
+import com.example.aplic_movil_didact.viewmodels.InformesViewModel
 
 /**
- * Punto 11: Solicitar informe pedagógico.
- * - UTP: solicita el informe (de una asignatura o del curso completo) y lo lee cuando llega.
- * - Docente: ve las solicitudes, el informe viene pre-armado con los datos de entregas y notas,
- *   agrega sus observaciones y lo envía a UTP.
+ * Informes pedagógicos.
+ * - UTP: solicita (de una asignatura o del curso completo), lee las respuestas y puede cancelar.
+ * - Docente: ve las solicitudes; el informe viene pre-armado con los datos y lo envía a UTP.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun InformesScreen(sesion: SesionUsuario, contentViewModel: ContentViewModel) {
-    val informes by remember { contentViewModel.getInformes() }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val asignaturas by remember { contentViewModel.getAsignaturas(soloHabilitadas = false) }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val entregas by remember { contentViewModel.getEntregas() }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val estudiantes by remember { contentViewModel.getEstudiantes() }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
+fun InformesScreen(
+    onRefrescar: () -> Unit,
+    vm: InformesViewModel = viewModel(factory = AppViewModelProvider.Factory)
+) {
+    val estado by vm.uiState.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
 
-    var mostrarSolicitud by remember { mutableStateOf(false) }
-    var informeAResponder by remember { mutableStateOf<InformeEntity?>(null) }
-    var informeAVer by remember { mutableStateOf<InformeEntity?>(null) }
-
-    val pendientes = informes.count { !it.enviado }
+    LaunchedEffect(estado.mensaje) {
+        estado.mensaje?.let {
+            snackbar.showSnackbar(it)
+            vm.mensajeMostrado()
+        }
+    }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
                     Column {
                         Text("Informes pedagógicos")
                         Text(
-                            if (sesion.esUTP) "Solicitados por UTP" else "$pendientes por responder",
+                            if (estado.puedeSolicitar) "Solicitados por UTP" else "${estado.pendientes} por responder",
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                }
+                },
+                actions = { IconButton(onClick = onRefrescar) { Icon(Icons.Filled.Refresh, contentDescription = "Actualizar") } }
             )
         },
         floatingActionButton = {
-            if (sesion.esUTP) {
+            if (estado.puedeSolicitar) {
                 ExtendedFloatingActionButton(
-                    onClick = { mostrarSolicitud = true },
+                    onClick = vm::abrirSolicitud,
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text("Solicitar informe") }
                 )
             }
         }
     ) { innerPadding ->
-        if (informes.isEmpty()) {
-            Box(
-                modifier = Modifier.fillMaxSize().padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                Column(
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier.padding(32.dp)
-                ) {
-                    Icon(
-                        Icons.AutoMirrored.Filled.Assignment,
-                        contentDescription = null,
-                        modifier = Modifier.size(64.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                    )
-                    Text(
-                        "No hay informes",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        if (sesion.esUTP) "Usa \"Solicitar informe\" para pedirle un informe pedagógico al docente"
-                        else "Cuando UTP solicite un informe pedagógico aparecerá aquí",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                    )
-                }
+        if (estado.informes.isEmpty()) {
+            Column(modifier = Modifier.fillMaxSize().padding(innerPadding), verticalArrangement = Arrangement.Center) {
+                EstadoVacio(
+                    Icons.AutoMirrored.Filled.Assignment,
+                    "No hay informes",
+                    if (estado.puedeSolicitar) "Usa \"Solicitar informe\" para pedirle un informe pedagógico al docente"
+                    else "Cuando UTP solicite un informe pedagógico aparecerá aquí"
+                )
             }
         } else {
             LazyColumn(
@@ -110,80 +126,70 @@ fun InformesScreen(sesion: SesionUsuario, contentViewModel: ContentViewModel) {
                 verticalArrangement = Arrangement.spacedBy(10.dp),
                 modifier = Modifier.fillMaxSize().padding(innerPadding)
             ) {
-                items(informes, key = { it.id }) { informe ->
+                items(estado.informes, key = { it.id }) { informe ->
                     InformeCard(
                         informe = informe,
-                        esDocente = sesion.esDocente,
+                        puedeResponder = estado.puedeResponder,
+                        puedeEliminar = estado.puedeSolicitar && !informe.enviado,
                         modifier = Modifier.animateItem(),
-                        onResponder = { informeAResponder = informe },
-                        onVer = { informeAVer = informe }
+                        onResponder = { vm.abrirRespuesta(informe) },
+                        onVer = { vm.ver(informe) },
+                        onEliminar = { vm.pedirEliminar(informe) }
                     )
                 }
             }
         }
     }
 
-    if (mostrarSolicitud) {
-        SolicitarInformeDialog(
-            opciones = listOf(CURSO_COMPLETO) + asignaturas.map { it.nombre },
-            onDismiss = { mostrarSolicitud = false },
-            onSolicitar = { asignatura, indicaciones ->
-                contentViewModel.solicitarInforme(asignatura, indicaciones, sesion.nombre)
-                mostrarSolicitud = false
-            }
+    if (estado.mostrarSolicitud) SolicitarInformeDialog(estado, vm)
+    estado.informeAResponder?.let { ResponderInformeDialog(it, estado, vm) }
+    estado.informeAVer?.let { informe ->
+        AlertDialog(
+            onDismissRequest = vm::cerrarVer,
+            title = { Text("Informe · ${informe.asignatura}") },
+            text = {
+                Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                    Text(informe.contenido ?: "Todavía no hay respuesta del docente.", style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { TextButton(onClick = vm::cerrarVer) { Text("Cerrar") } }
         )
     }
-
-    informeAResponder?.let { informe ->
-        val borrador = remember(informe.id) {
-            generarBorradorInforme(informe, entregas, estudiantes.size, sesion.nombre)
-        }
-        ResponderInformeDialog(
-            informe = informe,
-            borradorInicial = borrador,
-            onDismiss = { informeAResponder = null },
-            onEnviar = { contenido ->
-                contentViewModel.responderInforme(informe, contenido, sesion.nombre)
-                informeAResponder = null
-            }
+    estado.informeAEliminar?.let { informe ->
+        ConfirmarDialog(
+            titulo = "Cancelar solicitud",
+            mensaje = "Se eliminará la solicitud de informe de ${informe.asignatura}.",
+            textoConfirmar = "Eliminar",
+            icono = Icons.Filled.Delete,
+            onConfirmar = vm::confirmarEliminar,
+            onCancelar = vm::cancelarEliminar
         )
-    }
-
-    informeAVer?.let { informe ->
-        VerInformeDialog(informe = informe, onDismiss = { informeAVer = null })
     }
 }
 
 @Composable
 private fun InformeCard(
     informe: InformeEntity,
-    esDocente: Boolean,
+    puedeResponder: Boolean,
+    puedeEliminar: Boolean,
     modifier: Modifier = Modifier,
     onResponder: () -> Unit,
-    onVer: () -> Unit
+    onVer: () -> Unit,
+    onEliminar: () -> Unit
 ) {
     ElevatedCard(
-        onClick = { if (informe.enviado) onVer() else if (esDocente) onResponder() },
+        onClick = { if (informe.enviado) onVer() else if (puedeResponder) onResponder() else onVer() },
         modifier = modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(
-                    Icons.Filled.Description,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
-                )
+                Icon(Icons.Filled.Description, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    informe.asignatura,
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier = Modifier.weight(1f)
-                )
-                if (informe.enviado) {
-                    EstadoChip("Enviado", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
-                } else {
-                    EstadoChip("Pendiente", MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
+                Text(informe.asignatura, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                when {
+                    informe.pendiente -> EstadoChip("Sin sincronizar", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
+                    informe.enviado -> EstadoChip("Respondido", MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
+                    else -> EstadoChip("Pendiente", MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
                 }
             }
             Text(
@@ -191,24 +197,28 @@ private fun InformeCard(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            if (informe.indicaciones.isNotBlank()) {
+            if (informe.indicaciones.isNotBlank()) Text("Indicaciones: ${informe.indicaciones}", style = MaterialTheme.typography.bodySmall)
+            informe.fechaRespuesta?.let {
                 Text(
-                    "Indicaciones: ${informe.indicaciones}",
-                    style = MaterialTheme.typography.bodySmall
-                )
-            }
-            if (informe.enviado && informe.fechaRespuesta != null) {
-                Text(
-                    "Respondido por ${informe.respondidoPor ?: "docente"} el ${formatoFecha(informe.fechaRespuesta)}",
+                    "Respondido por ${informe.respondidoPor ?: "docente"} el ${formatoFecha(it)}",
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.primary
                 )
             }
-            if (!informe.enviado && esDocente) {
-                FilledTonalButton(onClick = onResponder, modifier = Modifier.align(Alignment.End)) {
-                    Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(modifier = Modifier.width(6.dp))
-                    Text("Responder")
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                if (puedeEliminar) {
+                    TextButton(onClick = onEliminar) {
+                        Icon(Icons.Filled.Delete, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text("Cancelar")
+                    }
+                }
+                if (!informe.enviado && puedeResponder) {
+                    FilledTonalButton(onClick = onResponder) {
+                        Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Responder")
+                    }
                 }
             }
         }
@@ -217,23 +227,16 @@ private fun InformeCard(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun SolicitarInformeDialog(
-    opciones: List<String>,
-    onDismiss: () -> Unit,
-    onSolicitar: (String, String) -> Unit
-) {
-    var seleccion by remember { mutableStateOf(opciones.first()) }
-    var expandido by remember { mutableStateOf(false) }
-    var indicaciones by remember { mutableStateOf("") }
-
+private fun SolicitarInformeDialog(estado: InformesUiState, vm: InformesViewModel) {
+    var expandido by rememberSaveable { mutableStateOf(false) }
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = vm::cerrarSolicitud,
         title = { Text("Solicitar informe pedagógico") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ExposedDropdownMenuBox(expanded = expandido, onExpandedChange = { expandido = it }) {
                     OutlinedTextField(
-                        value = seleccion,
+                        value = estado.asignaturaSeleccionada,
                         onValueChange = {},
                         readOnly = true,
                         label = { Text("Asignatura") },
@@ -241,132 +244,55 @@ private fun SolicitarInformeDialog(
                         modifier = Modifier.fillMaxWidth().menuAnchor()
                     )
                     ExposedDropdownMenu(expanded = expandido, onDismissRequest = { expandido = false }) {
-                        opciones.forEach { opcion ->
+                        estado.opcionesAsignatura.forEach { opcion ->
                             DropdownMenuItem(
                                 text = { Text(opcion) },
-                                onClick = { seleccion = opcion; expandido = false }
+                                onClick = {
+                                    vm.onAsignaturaSeleccionada(opcion)
+                                    expandido = false
+                                }
                             )
                         }
                     }
                 }
-                OutlinedTextField(
-                    value = indicaciones,
-                    onValueChange = { indicaciones = it },
-                    label = { Text("Indicaciones para el docente (opcional)") },
-                    minLines = 2,
-                    modifier = Modifier.fillMaxWidth()
+                CampoTexto(
+                    valor = estado.indicaciones,
+                    onCambio = vm::onIndicacionesChange,
+                    etiqueta = "Indicaciones (opcional)",
+                    icono = Icons.Filled.Edit,
+                    error = estado.indicacionesError,
+                    lineas = 2
                 )
             }
         },
-        confirmButton = {
-            Button(onClick = { onSolicitar(seleccion, indicaciones.trim()) }) { Text("Solicitar") }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancelar") }
-        }
+        confirmButton = { Button(onClick = vm::solicitar, enabled = !estado.guardando) { Text("Solicitar") } },
+        dismissButton = { TextButton(onClick = vm::cerrarSolicitud) { Text("Cancelar") } }
     )
 }
 
 @Composable
-private fun ResponderInformeDialog(
-    informe: InformeEntity,
-    borradorInicial: String,
-    onDismiss: () -> Unit,
-    onEnviar: (String) -> Unit
-) {
-    var contenido by remember { mutableStateOf(borradorInicial) }
-
+private fun ResponderInformeDialog(informe: InformeEntity, estado: InformesUiState, vm: InformesViewModel) {
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = vm::cerrarRespuesta,
         title = { Text("Informe · ${informe.asignatura}") },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "El resumen de entregas y notas se llenó solo. Completa las observaciones antes de enviarlo.",
+                    "El resumen de entregas y notas se llenó solo. Completa tus observaciones antes de enviarlo.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
-                OutlinedTextField(
-                    value = contenido,
-                    onValueChange = { contenido = it },
-                    minLines = 10,
-                    modifier = Modifier.fillMaxWidth(),
-                    textStyle = MaterialTheme.typography.bodySmall
+                CampoTexto(
+                    valor = estado.borrador,
+                    onCambio = vm::onBorradorChange,
+                    etiqueta = "Contenido del informe",
+                    icono = Icons.Filled.Description,
+                    error = estado.borradorError,
+                    lineas = 10
                 )
             }
         },
-        confirmButton = {
-            Button(onClick = { onEnviar(contenido.trim()) }, enabled = contenido.isNotBlank()) {
-                Text("Enviar a UTP")
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Cancelar") }
-        }
+        confirmButton = { Button(onClick = vm::enviarRespuesta, enabled = !estado.guardando) { Text("Enviar a UTP") } },
+        dismissButton = { TextButton(onClick = vm::cerrarRespuesta) { Text("Cancelar") } }
     )
-}
-
-@Composable
-private fun VerInformeDialog(informe: InformeEntity, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Informe · ${informe.asignatura}") },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                Text(informe.contenido ?: "", style = MaterialTheme.typography.bodySmall)
-            }
-        },
-        confirmButton = { TextButton(onClick = onDismiss) { Text("Cerrar") } }
-    )
-}
-
-/** Arma el borrador del informe con los datos reales de entregas y notas. */
-private fun generarBorradorInforme(
-    informe: InformeEntity,
-    todasLasEntregas: List<EntregaEntity>,
-    totalEstudiantes: Int,
-    docente: String
-): String {
-    val entregas = if (informe.asignatura == CURSO_COMPLETO) todasLasEntregas
-    else todasLasEntregas.filter { it.asignatura == informe.asignatura }
-
-    val notas = entregas.mapNotNull { it.calificacion }
-    val promedio = Notas.promedio(notas)
-    val bajo4 = notas.count { it < Notas.APROBACION }
-    val pendientes = entregas.count { !it.calificada }
-
-    val porTarea = entregas
-        .groupBy { Triple(it.asignatura, it.unidadTitulo, it.tareaTitle) }
-        .entries
-        .sortedBy { "${it.key.first}|${it.key.second}|${it.key.third}" }
-        .joinToString("\n") { (clave, lista) ->
-            val prom = Notas.promedio(lista.mapNotNull { it.calificacion })
-            val prefijo = if (informe.asignatura == CURSO_COMPLETO) "${clave.first} / " else ""
-            "- $prefijo${clave.second} / ${clave.third}: ${lista.size} de $totalEstudiantes entregaron" +
-                (prom?.let { ", promedio ${Notas.formato(it)}" } ?: ", sin notas aún")
-        }
-
-    return buildString {
-        appendLine("INFORME PEDAGÓGICO – ${informe.asignatura}")
-        appendLine("Docente: $docente")
-        appendLine("Fecha: ${formatoFecha(System.currentTimeMillis())}")
-        appendLine()
-        appendLine("1. Resumen de entregas")
-        appendLine("- Entregas recibidas: ${entregas.size}")
-        appendLine("- Calificadas: ${notas.size} (por revisar: $pendientes)")
-        appendLine("- Promedio: ${promedio?.let { Notas.formato(it) } ?: "sin notas aún"}")
-        appendLine("- Notas bajo 4.0: $bajo4")
-        appendLine()
-        appendLine("2. Detalle por tarea")
-        appendLine(if (porTarea.isBlank()) "- Sin entregas registradas" else porTarea)
-        appendLine()
-        appendLine("3. Observaciones del docente")
-        appendLine("- ")
-        appendLine()
-        appendLine("4. Estudiantes que necesitan apoyo")
-        append("- ")
-    }
 }

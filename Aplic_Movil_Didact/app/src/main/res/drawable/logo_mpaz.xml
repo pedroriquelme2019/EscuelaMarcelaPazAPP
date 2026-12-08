@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo propio de MPAZ PRO: libro abierto + estrella con los colores de la escuela -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="120dp"
+    android:viewportWidth="120"
+    android:viewportHeight="120">
+    <path android:fillColor="#F2A900" android:pathData="M60,1 A59,59 0 1,1 59.99,1 Z" />
+    <path android:fillColor="#1F4E8C" android:pathData="M60,7 A53,53 0 1,1 59.99,7 Z" />
+    <group>
+        <path android:fillColor="#F2A900" android:pathData="M22,82 L60,90.5 L98,82 L98,87 L60,95.5 L22,87 Z" />
+        <path android:fillColor="#FAF8F2" android:pathData="M26,80 L58,86 L58,46 L26,40 Z" />
+        <path android:fillColor="#FAF8F2" android:pathData="M94,80 L62,86 L62,46 L94,40 Z" />
+        <path android:strokeColor="#9DB4D6" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M32,52 L52,56" />
+        <path android:strokeColor="#9DB4D6" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M32,60 L52,64" />
+        <path android:strokeColor="#9DB4D6" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M32,68 L52,72" />
+        <path android:strokeColor="#9DB4D6" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M88,52 L68,56" />
+        <path android:strokeColor="#9DB4D6" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M88,60 L68,64" />
+        <path android:strokeColor="#9DB4D6" android:strokeWidth="2.6" android:strokeLineCap="round" android:pathData="M88,68 L68,72" />
+        <path android:strokeColor="#1F4E8C" android:strokeWidth="1.6" android:pathData="M60,46 L60,86" />
+        <path android:fillColor="#F2A900" android:pathData="M60.00,13.00 L62.94,20.95 L71.41,21.29 L64.76,26.55 L67.05,34.71 L60.00,30.00 L52.95,34.71 L55.24,26.55 L48.59,21.29 L57.06,20.95 Z" />
+    </group>
+</vector>

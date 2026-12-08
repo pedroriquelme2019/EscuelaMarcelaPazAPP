@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carpeta privada donde se guardan las fotos (filesDir/fotos). Solo esta carpeta se comparte con la cámara -->
+<paths>
+    <files-path
+        name="fotos"
+        path="fotos/" />
+</paths>

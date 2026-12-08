@@ -5,14 +5,35 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.*
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,87 +44,102 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.aplic_movil_didact.data.entity.AsignaturaEntity
-import com.example.aplic_movil_didact.data.remote.dto.FeriadoExternaDto
-import com.example.aplic_movil_didact.viewmodels.ContentViewModel
-import com.example.aplic_movil_didact.viewmodels.SesionUsuario
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.aplic_movil_didact.data.local.entity.AsignaturaEntity
+import com.example.aplic_movil_didact.di.AppViewModelProvider
+import com.example.aplic_movil_didact.domain.model.Usuario
+import com.example.aplic_movil_didact.ui.components.AvatarUsuario
+import com.example.aplic_movil_didact.ui.components.EstadoChip
+import com.example.aplic_movil_didact.viewmodels.HomeViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HomeScreen(
-    contentViewModel: ContentViewModel,
-    sesion: SesionUsuario,
-    onSubjectClick: (Int, String) -> Unit = { _, _ -> }
+    usuario: Usuario,
+    sincronizando: Boolean,
+    onRefrescar: () -> Unit,
+    onAbrirAsignatura: (Int, String) -> Unit,
+    vm: HomeViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
-    val esUTP = sesion.esUTP
-    val asignaturas by remember(esUTP) { contentViewModel.getAsignaturas(soloHabilitadas = !esUTP) }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val estado by vm.uiState.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
 
-    val estadoRemoto by contentViewModel.estadoRemoto.collectAsStateWithLifecycle()
-
-    LaunchedEffect(Unit) {
-        contentViewModel.cargarFeriadosExternos()
+    LaunchedEffect(estado.mensaje) {
+        estado.mensaje?.let {
+            snackbar.showSnackbar(it)
+            vm.mensajeMostrado()
+        }
     }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
-                    Column {
-                        Text(if (sesion.esEstudiante) "Mis Asignaturas" else "Asignaturas del curso")
-                        Text(
-                            "Hola, ${sesion.nombre} · ${sesion.rol}",
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        AvatarUsuario(usuario.iniciales(), usuario.fotoPath, tamano = 36.dp)
+                        Spacer(modifier = Modifier.size(10.dp))
+                        Column {
+                            Text(usuario.saludo(), style = MaterialTheme.typography.titleMedium)
+                            Text(
+                                usuario.descripcionCorta(),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
                     }
                 },
                 actions = {
-                    if (esUTP) {
-                        AssistChip(
-                            onClick = {},
-                            label = { Text("UTP") },
-                            modifier = Modifier.padding(end = 8.dp)
-                        )
+                    if (sincronizando) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp).padding(end = 4.dp), strokeWidth = 2.dp)
+                    }
+                    IconButton(onClick = { onRefrescar(); vm.cargarFeriados(forzar = true) }) {
+                        Icon(Icons.Filled.Refresh, contentDescription = "Actualizar")
                     }
                 }
             )
         }
     ) { innerPadding ->
-        if (asignaturas.isEmpty()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding),
-                contentAlignment = Alignment.Center
-            ) {
-                Text("Cargando asignaturas...", color = MaterialTheme.colorScheme.onSurfaceVariant)
+        LazyColumn(
+            contentPadding = PaddingValues(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().padding(innerPadding)
+        ) {
+            // Calendario con los feriados de la API externa
+            item(key = "calendario") {
+                CalendarioInstitucionalCard(
+                    clavesFeriados = estado.clavesFeriados,
+                    feriadosDe = estado::feriadosDe,
+                    cargando = estado.cargandoFeriados,
+                    error = estado.errorFeriados,
+                    onReintentar = { vm.cargarFeriados(forzar = true) }
+                )
             }
-        } else {
-            LazyColumn(
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                modifier = Modifier.padding(innerPadding)
-            ) {
-                items(asignaturas, key = { it.id }) { asignatura ->
-                    AsignaturaCard(
-                        modifier = Modifier.animateItem(),
-                        asignatura = asignatura,
-                        esUTP = esUTP,
-                        onClick = {
-                            if (asignatura.habilitada || esUTP) {
-                                onSubjectClick(asignatura.id, asignatura.nombre)
-                            }
-                        },
-                        onToggle = { contentViewModel.toggleAsignatura(asignatura) }
-                    )
-                }
-
-                if (estadoRemoto.feriados.isNotEmpty()) {
-                    item(key = "feriados_externos") {
-                        FeriadosExternosCard(feriados = estadoRemoto.feriados)
+            item(key = "titulo") {
+                Text(
+                    if (estado.puedeHabilitar) "Asignaturas del curso (toca el ojo para habilitar)" else "Asignaturas",
+                    style = MaterialTheme.typography.titleLarge
+                )
+            }
+            if (estado.cargandoAsignaturas) {
+                item(key = "cargando") {
+                    Box(modifier = Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
                     }
                 }
+            } else if (estado.asignaturas.isEmpty()) {
+                item(key = "vacio") {
+                    Text("No hay asignaturas habilitadas por ahora.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            items(estado.asignaturas, key = { it.id }) { asignatura ->
+                AsignaturaCard(
+                    asignatura = asignatura,
+                    puedeHabilitar = estado.puedeHabilitar,
+                    modifier = Modifier.animateItem(),
+                    onClick = { onAbrirAsignatura(asignatura.id, asignatura.nombre) },
+                    onToggle = { vm.toggleAsignatura(asignatura) }
+                )
             }
         }
     }
@@ -112,113 +148,65 @@ fun HomeScreen(
 @Composable
 private fun AsignaturaCard(
     asignatura: AsignaturaEntity,
-    esUTP: Boolean,
+    puedeHabilitar: Boolean,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
     onToggle: () -> Unit
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
+    // Animación: la tarjeta se "hunde" un poco al presionarla
+    val interaccion = remember { MutableInteractionSource() }
+    val presionada by interaccion.collectIsPressedAsState()
+    val escala by animateFloatAsState(
+        targetValue = if (presionada) 0.96f else 1f,
         animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
-        label = "cardScale"
+        label = "escalaAsignatura"
     )
+    val opacidad by animateFloatAsState(if (asignatura.habilitada) 1f else 0.6f, label = "opacidadAsignatura")
+
     ElevatedCard(
         onClick = onClick,
-        interactionSource = interactionSource,
+        interactionSource = interaccion,
         modifier = modifier
             .fillMaxWidth()
-            .graphicsLayer { scaleX = scale; scaleY = scale }
-            .alpha(
-                if (!asignatura.habilitada && !esUTP) 0.4f
-                else if (!asignatura.habilitada) 0.6f
-                else 1f
-            )
+            .graphicsLayer { scaleX = escala; scaleY = escala }
+            .alpha(opacidad)
     ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(modifier = Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text(text = asignatura.nombre, style = MaterialTheme.typography.titleMedium)
-                    if (esUTP && !asignatura.habilitada) {
-                        SuggestionChip(
-                            onClick = {},
-                            label = {
-                                Text(
-                                    "Deshabilitada",
-                                    style = MaterialTheme.typography.labelSmall
-                                )
-                            },
-                            colors = SuggestionChipDefaults.suggestionChipColors(
-                                containerColor = MaterialTheme.colorScheme.errorContainer,
-                                labelColor = MaterialTheme.colorScheme.onErrorContainer
-                            )
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(asignatura.nombre, style = MaterialTheme.typography.titleMedium)
+                    if (!asignatura.habilitada) {
+                        EstadoChip(
+                            "Deshabilitada",
+                            MaterialTheme.colorScheme.errorContainer,
+                            MaterialTheme.colorScheme.onErrorContainer
+                        )
+                    }
+                    if (asignatura.pendiente) {
+                        EstadoChip(
+                            "Sin sincronizar",
+                            MaterialTheme.colorScheme.secondaryContainer,
+                            MaterialTheme.colorScheme.onSecondaryContainer
                         )
                     }
                 }
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
-                    text = asignatura.descripcion,
+                    asignatura.descripcion,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            if (esUTP) {
+            if (puedeHabilitar) {
                 IconButton(onClick = onToggle) {
                     Icon(
-                        imageVector = if (asignatura.habilitada) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
+                        if (asignatura.habilitada) Icons.Filled.Visibility else Icons.Filled.VisibilityOff,
                         contentDescription = if (asignatura.habilitada) "Deshabilitar" else "Habilitar",
                         tint = if (asignatura.habilitada) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
                     )
                 }
             } else {
-                Icon(
-                    imageVector = Icons.Filled.ChevronRight,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun FeriadosExternosCard(feriados: List<FeriadoExternaDto>) {
-    ElevatedCard(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = "Feriados / Calendario (API Externa)",
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.primary
-            )
-            feriados.forEach { feriado ->
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Text(
-                        text = feriado.title,
-                        style = MaterialTheme.typography.bodyMedium,
-                        modifier = Modifier.weight(1f)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = feriado.date,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

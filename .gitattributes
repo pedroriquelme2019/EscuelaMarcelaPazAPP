@@ -1,2 +1,10 @@
-# Auto detect text files and perform LF normalization
 * text=auto
+*.cmd text eol=crlf
+*.bat text eol=crlf
+mvnw text eol=lf
+gradlew text eol=lf
+*.jks binary
+*.apk binary
+*.ttf binary
+*.webp binary
+*.png binary

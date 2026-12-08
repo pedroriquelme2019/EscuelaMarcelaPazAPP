@@ -1,18 +1,18 @@
 package com.example.aplic_movil_didact
 
 import android.app.Application
-import com.example.aplic_movil_didact.data.database.AppDatabase
-import com.example.aplic_movil_didact.data.repository.ContentRepository
+import com.example.aplic_movil_didact.di.AppContainer
+import com.example.aplic_movil_didact.di.AppContainerAndroid
 
 class MpazApp : Application() {
-    val database by lazy { AppDatabase.getDatabase(this) }
-    val repository by lazy {
-        ContentRepository(
-            database.asignaturaDao(),
-            database.unidadDao(),
-            database.entregaDao(),
-            database.informeDao(),
-            database.userDao()
-        )
+
+    lateinit var contenedor: AppContainer
+        private set
+
+    override fun onCreate() {
+        super.onCreate()
+        val contenedorAndroid = AppContainerAndroid(this)
+        contenedorAndroid.notificadorAndroid.crearCanal()
+        contenedor = contenedorAndroid
     }
 }

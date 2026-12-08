@@ -1,0 +1,998 @@
+{
+  "info": {
+    "name": "MPAZ PRO 2° · Microservicios",
+    "description": "Pruebas de los endpoints de ms-usuarios (8081), ms-academico (8082) y la API externa de feriados. Correr en orden dentro de cada carpeta: algunas peticiones guardan ids en variables de la colección. La recuperación de contraseña usa la cuenta que se registra en la misma colección (tomas.rojas@emp.cl) para no cambiar las cuentas de prueba.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "usuarios",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "academico",
+      "value": "http://localhost:8082"
+    },
+    {
+      "key": "codigo",
+      "value": ""
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "entregaId",
+      "value": ""
+    },
+    {
+      "key": "informeId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "ms-usuarios (8081)",
+      "item": [
+        {
+          "name": "Salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{usuarios}}/api/salud",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "salud"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Login correcto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/auth/login",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.garcia@emp.cl\",\n  \"password\": \"123456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Login con clave mala (401)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/auth/login",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ana.garcia@emp.cl\",\n  \"password\": \"otra123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registro estudiante (201)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/auth/registro",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Tomás Rojas\",\n  \"email\": \"tomas.rojas@emp.cl\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registro docente (403, solo lo crea el admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/auth/registro",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Profe Nueva\",\n  \"email\": \"nueva@docente.cl\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Registro apoderado",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/auth/registro",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "registro"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Pedro López\",\n  \"email\": \"pedro.lopez@apoderado.cl\",\n  \"password\": \"clave123\",\n  \"emailPupilo\": \"carlos.lopez@emp.cl\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Recuperar contraseña (guarda el código)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/auth/recuperar",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "recuperar"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tomas.rojas@emp.cl\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "    pm.collectionVariables.set('codigo', pm.response.json().codigo);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Restablecer con el código",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/auth/restablecer",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "restablecer"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"tomas.rojas@emp.cl\",\n  \"codigo\": \"{{codigo}}\",\n  \"nuevaPassword\": \"nueva123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar usuarios",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar estudiantes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios?rol=Estudiante",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ],
+              "query": [
+                {
+                  "key": "rol",
+                  "value": "Estudiante"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Buscar por correo",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios/buscar?email=admin@admin.cl",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "buscar"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "admin@admin.cl"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear usuario (guarda el id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laura Soto\",\n  \"email\": \"laura.soto@docente.cl\",\n  \"rol\": \"Docente\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "    pm.collectionVariables.set('usuarioId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Rol que no calza con el correo (400)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laura Soto\",\n  \"email\": \"laura@emp.cl\",\n  \"rol\": \"Docente\",\n  \"password\": \"clave123\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Obtener usuario",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios/{{usuarioId}}",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Editar usuario",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios/{{usuarioId}}",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Laura Soto Díaz\",\n  \"email\": \"laura.soto@docente.cl\",\n  \"rol\": \"Docente\",\n  \"telefono\": \"912345678\",\n  \"curso\": \"2° Básico A\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Cambiar contraseña",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios/{{usuarioId}}/password",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioId}}",
+                "password"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"passwordActual\": \"clave123\",\n  \"passwordNueva\": \"nueva456\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Eliminar usuario (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{usuarios}}/api/usuarios/{{usuarioId}}",
+              "host": [
+                "{{usuarios}}"
+              ],
+              "path": [
+                "api",
+                "usuarios",
+                "{{usuarioId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "ms-academico (8082)",
+      "item": [
+        {
+          "name": "Salud",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academico}}/api/salud",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "salud"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Asignaturas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academico}}/api/asignaturas",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "asignaturas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unidades de Matemática",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academico}}/api/unidades?asignaturaId=2",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "unidades"
+              ],
+              "query": [
+                {
+                  "key": "asignaturaId",
+                  "value": "2"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Deshabilitar asignatura (UTP)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{academico}}/api/asignaturas/4/estado",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "asignaturas",
+                "4",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habilitada\": false\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Habilitar asignatura (UTP)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{academico}}/api/asignaturas/4/estado",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "asignaturas",
+                "4",
+                "estado"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"habilitada\": true\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Entregar tarea (guarda el id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{academico}}/api/entregas",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "entregas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteEmail\": \"juan.perez@emp.cl\",\n  \"estudianteNombre\": \"Juan Pérez\",\n  \"asignatura\": \"Matemática\",\n  \"unidadTitulo\": \"Unidad 2 · Geometría\",\n  \"tareaTitulo\": \"Tarea 1\",\n  \"respuestaTexto\": \"El cuadrado tiene 4 lados iguales y 4 esquinas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "    pm.collectionVariables.set('entregaId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Entregar la misma tarea otra vez (409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{academico}}/api/entregas",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "entregas"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estudianteEmail\": \"juan.perez@emp.cl\",\n  \"estudianteNombre\": \"Juan Pérez\",\n  \"asignatura\": \"Matemática\",\n  \"unidadTitulo\": \"Unidad 2 · Geometría\",\n  \"tareaTitulo\": \"Tarea 1\",\n  \"respuestaTexto\": \"El cuadrado tiene 4 lados iguales y 4 esquinas.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Entregas de un estudiante",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academico}}/api/entregas?email=juan.perez@emp.cl",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "entregas"
+              ],
+              "query": [
+                {
+                  "key": "email",
+                  "value": "juan.perez@emp.cl"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Todas las entregas (docente)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academico}}/api/entregas",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "entregas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Calificar entrega",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{academico}}/api/entregas/{{entregaId}}/calificacion",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "entregas",
+                "{{entregaId}}",
+                "calificacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"calificacion\": 6.5,\n  \"observacion\": \"Muy bien, Juan\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Nota fuera de rango (400)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{academico}}/api/entregas/{{entregaId}}/calificacion",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "entregas",
+                "{{entregaId}}",
+                "calificacion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"calificacion\": 8.0\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Devolver entrega (204)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{academico}}/api/entregas/{{entregaId}}",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "entregas",
+                "{{entregaId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Solicitar informe (guarda el id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{academico}}/api/informes",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "informes"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"asignatura\": \"Curso completo\",\n  \"indicaciones\": \"Avance general del semestre\",\n  \"solicitadoPor\": \"Jefa UTP\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code < 300) {",
+                  "    pm.collectionVariables.set('informeId', pm.response.json().id);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Responder informe (docente)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{academico}}/api/informes/{{informeId}}/respuesta",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "informes",
+                "{{informeId}}",
+                "respuesta"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contenido\": \"INFORME PEDAGÓGICO · Curso completo. El curso va al día con las entregas.\",\n  \"respondidoPor\": \"Profesora Carolina Rojas\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          }
+        },
+        {
+          "name": "Listar informes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{academico}}/api/informes",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "informes"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar informe ya respondido (409)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{academico}}/api/informes/{{informeId}}",
+              "host": [
+                "{{academico}}"
+              ],
+              "path": [
+                "api",
+                "informes",
+                "{{informeId}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "API externa",
+      "item": [
+        {
+          "name": "Feriados de Chile 2026 (Boostr)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "https://api.boostr.cl/holidays/2026.json",
+              "protocol": "https",
+              "host": [
+                "api",
+                "boostr",
+                "cl"
+              ],
+              "path": [
+                "holidays",
+                "2026.json"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

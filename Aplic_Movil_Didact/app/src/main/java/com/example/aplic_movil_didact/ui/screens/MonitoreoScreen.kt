@@ -5,17 +5,54 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.filled.Replay
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Grade
+import androidx.compose.material.icons.filled.Inbox
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -24,65 +61,55 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.aplic_movil_didact.data.entity.EntregaEntity
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.aplic_movil_didact.data.local.entity.EntregaEntity
+import com.example.aplic_movil_didact.di.AppViewModelProvider
+import com.example.aplic_movil_didact.ui.components.CampoTexto
+import com.example.aplic_movil_didact.ui.components.ConfirmarDialog
 import com.example.aplic_movil_didact.ui.components.EstadoChip
+import com.example.aplic_movil_didact.ui.components.EstadoVacio
+import com.example.aplic_movil_didact.ui.components.FotoMiniatura
 import com.example.aplic_movil_didact.ui.components.NotaBadge
-import com.example.aplic_movil_didact.ui.components.Notas
-import com.example.aplic_movil_didact.ui.components.formatoFecha
-import com.example.aplic_movil_didact.viewmodels.ContentViewModel
-
-/** Si viene un filtro, la pantalla muestra solo las entregas de esa tarea (botón "Revisar"). */
-data class FiltroTarea(val tareaTitle: String, val asignatura: String, val unidadTitulo: String)
-
-private enum class FiltroEstado(val label: String) { TODAS("Todas"), PENDIENTES("Por revisar"), CALIFICADAS("Calificadas") }
+import com.example.aplic_movil_didact.utils.Notas
+import com.example.aplic_movil_didact.utils.formatoFecha
+import com.example.aplic_movil_didact.viewmodels.FiltroEstado
+import com.example.aplic_movil_didact.viewmodels.FiltroTarea
+import com.example.aplic_movil_didact.viewmodels.RevisionUiState
+import com.example.aplic_movil_didact.viewmodels.RevisionViewModel
 
 /**
- * Puntos 1, 2 y 9: revisión de notas de los avances.
+ * Revisión de avances.
  * - Pestaña "Avances": todas las entregas agrupadas por asignatura, con filtro.
  * - Botón "Revisar" de una tarea: solo esa tarea + cuántos la hicieron + quiénes faltan.
+ * El docente califica y puede devolver; UTP solo mira.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MonitoreoScreen(
-    contentViewModel: ContentViewModel,
-    filtro: FiltroTarea? = null,
-    puedeCalificar: Boolean = true,
-    onBack: (() -> Unit)? = null
+    filtro: FiltroTarea?,
+    onVolver: (() -> Unit)?,
+    onRefrescar: () -> Unit,
+    vm: RevisionViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
-    val todas by remember { contentViewModel.getEntregas() }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
-    val estudiantes by remember { contentViewModel.getEstudiantes() }
-        .collectAsStateWithLifecycle(initialValue = emptyList())
+    LaunchedEffect(filtro) { vm.cargar(filtro) }
+    val estado by vm.uiState.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
+    val resumen = estado.resumen
 
-    var entregaSeleccionada by remember { mutableStateOf<EntregaEntity?>(null) }
-    var filtroEstado by remember { mutableStateOf(FiltroEstado.TODAS) }
-
-    val entregas = remember(todas, filtro) {
-        if (filtro == null) todas
-        else todas.filter {
-            it.tareaTitle == filtro.tareaTitle && it.asignatura == filtro.asignatura && it.unidadTitulo == filtro.unidadTitulo
+    LaunchedEffect(estado.mensaje) {
+        estado.mensaje?.let {
+            snackbar.showSnackbar(it)
+            vm.mensajeMostrado()
         }
     }
-    val pendientes = entregas.count { !it.calificada }
-    val calificadas = entregas.count { it.calificada }
-    val promedio = Notas.promedio(entregas.mapNotNull { it.calificacion })
-
-    val visibles = when (filtroEstado) {
-        FiltroEstado.TODAS -> entregas
-        FiltroEstado.PENDIENTES -> entregas.filter { !it.calificada }
-        FiltroEstado.CALIFICADAS -> entregas.filter { it.calificada }
-    }
-    // Primero las que faltan por revisar, para que no se pierdan
-    val agrupadas = visibles
-        .sortedWith(compareBy<EntregaEntity> { it.calificada }.thenByDescending { it.fechaEntrega })
-        .groupBy { it.asignatura }
 
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
                     if (filtro == null) {
-                        Text("Revisión de Avances")
+                        Text("Revisión de avances")
                     } else {
                         Column {
                             Text("Revisar ${filtro.tareaTitle}")
@@ -95,11 +122,12 @@ fun MonitoreoScreen(
                     }
                 },
                 navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
-                        }
+                    if (onVolver != null) {
+                        IconButton(onClick = onVolver) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver") }
                     }
+                },
+                actions = {
+                    IconButton(onClick = onRefrescar) { Icon(Icons.Filled.Refresh, contentDescription = "Actualizar") }
                 }
             )
         }
@@ -109,320 +137,212 @@ fun MonitoreoScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
             modifier = Modifier.fillMaxSize().padding(innerPadding)
         ) {
-            // Resumen
-            item {
+            item(key = "resumen") {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    StatCard(
-                        "Por revisar", pendientes.toString(),
-                        MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer,
-                        Modifier.weight(1f)
-                    )
-                    StatCard(
-                        "Calificadas", calificadas.toString(),
-                        MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer,
-                        Modifier.weight(1f)
-                    )
-                    StatCard(
-                        "Promedio", promedio?.let { Notas.formato(it) } ?: "–",
-                        MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer,
-                        Modifier.weight(1f)
-                    )
+                    StatCard("Por revisar", resumen.pendientes.toString(), MaterialTheme.colorScheme.errorContainer,
+                        MaterialTheme.colorScheme.onErrorContainer, Modifier.weight(1f))
+                    StatCard("Calificadas", resumen.calificadas.toString(), MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.onPrimaryContainer, Modifier.weight(1f))
+                    StatCard("Promedio", resumen.promedio?.let { Notas.formato(it) } ?: "–", MaterialTheme.colorScheme.secondaryContainer,
+                        MaterialTheme.colorScheme.onSecondaryContainer, Modifier.weight(1f))
                 }
             }
-
-            // Solo en modo "Revisar tarea": cuántos la hicieron y quiénes faltan
             if (filtro != null) {
-                item {
-                    val entregaron = entregas.map { it.estudianteEmail }.toSet()
-                    val faltan = estudiantes.filter { it.email !in entregaron }
+                item(key = "quienes") {
                     ElevatedCard(modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(
-                                "Hicieron la tarea: ${entregaron.size} de ${estudiantes.size} estudiantes",
+                                "Hicieron la tarea: ${resumen.entregaron} de ${resumen.totalEstudiantes} estudiantes",
                                 style = MaterialTheme.typography.titleSmall,
                                 fontWeight = FontWeight.SemiBold
                             )
                             LinearProgressIndicator(
-                                progress = { if (estudiantes.isEmpty()) 0f else entregaron.size.toFloat() / estudiantes.size },
+                                progress = { if (resumen.totalEstudiantes == 0) 0f else resumen.entregaron.toFloat() / resumen.totalEstudiantes },
                                 modifier = Modifier.fillMaxWidth()
                             )
-                            if (faltan.isNotEmpty()) {
-                                Text(
-                                    "Faltan: " + faltan.joinToString { it.name },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            } else if (estudiantes.isNotEmpty()) {
-                                Text(
-                                    "¡Todo el curso entregó!",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
+                            Text(
+                                if (resumen.faltan.isEmpty()) "¡Todo el curso entregó!" else "Faltan: " + resumen.faltan.joinToString(),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
                         }
                     }
                 }
             }
-
-            // Filtro por estado
-            item {
+            item(key = "filtros") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FiltroEstado.entries.forEach { f ->
-                        FilterChip(
-                            selected = filtroEstado == f,
-                            onClick = { filtroEstado = f },
-                            label = { Text(f.label) }
-                        )
+                        FilterChip(selected = estado.filtroEstado == f, onClick = { vm.cambiarFiltro(f) }, label = { Text(f.etiqueta) })
                     }
                 }
             }
-
-            if (visibles.isEmpty()) {
-                item {
-                    Column(
-                        modifier = Modifier.fillMaxWidth().padding(top = 32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Icon(
-                            Icons.Filled.Inbox,
-                            contentDescription = null,
-                            modifier = Modifier.size(64.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-                        )
-                        Text(
-                            if (entregas.isEmpty()) "Sin entregas aún" else "No hay entregas con este filtro",
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        if (entregas.isEmpty()) {
-                            Text(
-                                "Las respuestas de los estudiantes aparecerán aquí",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                            )
-                        }
-                    }
+            if (estado.cargando) {
+                item(key = "cargando") { CircularProgressIndicator() }
+            } else if (resumen.grupos.isEmpty()) {
+                item(key = "vacio") {
+                    EstadoVacio(
+                        Icons.Filled.Inbox,
+                        if (resumen.total == 0) "Sin entregas aún" else "No hay entregas con este filtro",
+                        "Las respuestas de los estudiantes aparecerán aquí apenas lleguen al servidor"
+                    )
                 }
             }
-
-            agrupadas.forEach { (asignatura, lista) ->
+            resumen.grupos.forEach { grupo ->
                 if (filtro == null) {
-                    item(key = "header_$asignatura") {
-                        val prom = Notas.promedio(lista.mapNotNull { it.calificacion })
-                        Row(
-                            modifier = Modifier.fillMaxWidth().padding(top = 8.dp).animateItem(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Text(
-                                asignatura,
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.weight(1f)
-                            )
-                            if (prom != null) {
-                                Text(
-                                    "Prom. ",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                NotaBadge(prom)
+                    item(key = "titulo_${grupo.asignatura}") {
+                        Row(modifier = Modifier.fillMaxWidth().padding(top = 8.dp).animateItem(), verticalAlignment = Alignment.CenterVertically) {
+                            Text(grupo.asignatura, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+                            grupo.promedio?.let {
+                                Text("Prom. ", style = MaterialTheme.typography.labelSmall)
+                                NotaBadge(it)
                             }
                         }
                     }
                 }
-                items(lista, key = { it.id }) { entrega ->
+                items(grupo.entregas, key = { it.id }) { entrega ->
                     EntregaCard(
                         entrega = entrega,
                         mostrarTarea = filtro == null,
                         modifier = Modifier.animateItem(),
-                        onClick = { entregaSeleccionada = entrega }
+                        onClick = { vm.seleccionar(entrega) }
                     )
                 }
             }
         }
     }
 
-    entregaSeleccionada?.let { entrega ->
-        CalificacionDialog(
-            entrega = entrega,
-            soloLectura = !puedeCalificar,
-            onDismiss = { entregaSeleccionada = null },
-            onGuardar = { nota, obs ->
-                contentViewModel.calificarEntrega(entrega, nota, obs)
-                entregaSeleccionada = null
-            }
+    if (estado.entregaSeleccionada != null) {
+        DetalleEntregaDialog(estado = estado, vm = vm)
+    }
+    if (estado.confirmarDevolucion) {
+        ConfirmarDialog(
+            titulo = "Devolver entrega",
+            mensaje = "Se borrará la entrega y el estudiante podrá enviarla de nuevo. ¿Seguro?",
+            textoConfirmar = "Devolver",
+            icono = Icons.Filled.Replay,
+            onConfirmar = vm::confirmarDevolucion,
+            onCancelar = vm::cancelarDevolucion
         )
     }
 }
 
 @Composable
-private fun StatCard(label: String, valor: String, bgColor: Color, textColor: Color, modifier: Modifier) {
-    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = bgColor)) {
-        Column(
-            modifier = Modifier.padding(12.dp).fillMaxWidth(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(text = valor, style = MaterialTheme.typography.headlineMedium, color = textColor)
-            Text(text = label, style = MaterialTheme.typography.labelMedium, color = textColor)
+private fun StatCard(etiqueta: String, valor: String, fondo: Color, texto: Color, modifier: Modifier) {
+    Card(modifier = modifier, colors = CardDefaults.cardColors(containerColor = fondo)) {
+        Column(modifier = Modifier.padding(12.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(valor, style = MaterialTheme.typography.headlineMedium, color = texto)
+            Text(etiqueta, style = MaterialTheme.typography.labelMedium, color = texto)
         }
     }
 }
 
 @Composable
-private fun EntregaCard(
-    entrega: EntregaEntity,
-    mostrarTarea: Boolean,
-    modifier: Modifier = Modifier,
-    onClick: () -> Unit
-) {
-    val interactionSource = remember { MutableInteractionSource() }
-    val pressed by interactionSource.collectIsPressedAsState()
-    val scale by animateFloatAsState(
-        targetValue = if (pressed) 0.96f else 1f,
+private fun EntregaCard(entrega: EntregaEntity, mostrarTarea: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val interaccion = remember { MutableInteractionSource() }
+    val presionada by interaccion.collectIsPressedAsState()
+    val escala by animateFloatAsState(
+        targetValue = if (presionada) 0.96f else 1f,
         animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
-        label = "entregaScale"
+        label = "escalaEntrega"
     )
     ElevatedCard(
         onClick = onClick,
-        interactionSource = interactionSource,
-        modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale }
+        interactionSource = interaccion,
+        modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = escala; scaleY = escala }
     ) {
-        Row(
-            modifier = Modifier.padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(entrega.estudianteNombre, style = MaterialTheme.typography.titleSmall)
                 if (mostrarTarea) {
-                    Text(
-                        "${entrega.tareaTitle} · ${entrega.unidadTitulo}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text("${entrega.tareaTitle} · ${entrega.unidadTitulo}", style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                Text(
-                    "Entregada: ${formatoFecha(entrega.fechaEntrega)}",
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                )
+                Text("Entregada: ${formatoFecha(entrega.fechaEntrega)}", style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                if (entrega.calificada && entrega.calificacion != null) {
-                    NotaBadge(entrega.calificacion)
-                } else {
-                    EstadoChip(
-                        "Por revisar",
-                        MaterialTheme.colorScheme.errorContainer,
-                        MaterialTheme.colorScheme.onErrorContainer
-                    )
+                if (entrega.calificada && entrega.calificacion != null) NotaBadge(entrega.calificacion)
+                else EstadoChip("Por revisar", MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer)
+                if (entrega.pendiente) {
+                    EstadoChip("Sin sincronizar", MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer)
                 }
-                Icon(Icons.Filled.ChevronRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }
 }
 
 @Composable
-private fun CalificacionDialog(
-    entrega: EntregaEntity,
-    soloLectura: Boolean,
-    onDismiss: () -> Unit,
-    onGuardar: (Float, String) -> Unit
-) {
-    var notaTexto by remember { mutableStateOf(entrega.calificacion?.let { Notas.formato(it) } ?: "") }
-    var observacion by remember { mutableStateOf(entrega.observacion ?: "") }
-    var notaError by remember { mutableStateOf(false) }
-
+private fun DetalleEntregaDialog(estado: RevisionUiState, vm: RevisionViewModel) {
+    val entrega = estado.entregaSeleccionada ?: return
     AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(if (soloLectura) "Detalle de la entrega" else "Revisar Entrega") },
+        onDismissRequest = vm::cerrarDetalle,
+        title = { Text(if (estado.puedeCalificar) "Revisar entrega" else "Detalle de la entrega") },
         text = {
-            Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                // Datos del estudiante
-                Surface(
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    shape = MaterialTheme.shapes.small
-                ) {
-                    Column(modifier = Modifier.padding(12.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+                    Column(modifier = Modifier.padding(12.dp).fillMaxWidth()) {
                         Text(entrega.estudianteNombre, style = MaterialTheme.typography.titleSmall)
-                        Text("${entrega.tareaTitle} · ${entrega.asignatura}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Text(entrega.unidadTitulo, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f))
+                        Text("${entrega.tareaTitle} · ${entrega.asignatura}", style = MaterialTheme.typography.bodySmall)
+                        Text(entrega.unidadTitulo, style = MaterialTheme.typography.labelSmall)
                     }
                 }
-                // Respuesta
                 Text("Respuesta del estudiante:", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                Surface(color = MaterialTheme.colorScheme.surface, shape = MaterialTheme.shapes.small) {
-                    Text(
-                        entrega.respuestaTexto.ifBlank { "(sin texto)" },
-                        modifier = Modifier.padding(8.dp),
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                }
-                if (entrega.nombreArchivo != null) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Icon(Icons.Filled.AttachFile, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
-                        Text(entrega.nombreArchivo, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                Text(entrega.respuestaTexto.ifBlank { "(sin texto)" }, style = MaterialTheme.typography.bodySmall)
+                entrega.fotoPath?.let { FotoMiniatura(it, modifier = Modifier.fillMaxWidth().height(160.dp)) }
+                entrega.nombreArchivo?.let {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Filled.AttachFile, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
+                        Text(it, style = MaterialTheme.typography.bodySmall)
                     }
                 }
                 HorizontalDivider()
-
-                if (soloLectura) {
+                if (estado.puedeCalificar) {
+                    // La nota se escribe con punto; si el teclado pone coma, el ViewModel la cambia
+                    CampoTexto(
+                        valor = estado.notaTexto,
+                        onCambio = vm::onNotaChange,
+                        etiqueta = "Nota (1.0 – 7.0)",
+                        icono = Icons.Filled.Grade,
+                        error = estado.notaError,
+                        ayuda = "Se escribe con punto, ej: 5.8",
+                        teclado = KeyboardType.Decimal
+                    )
+                    CampoTexto(
+                        valor = estado.observacion,
+                        onCambio = vm::onObservacionChange,
+                        etiqueta = "Observación (opcional)",
+                        icono = Icons.Filled.Edit,
+                        error = estado.observacionError,
+                        lineas = 2
+                    )
+                    if (estado.puedeDevolver) {
+                        TextButton(onClick = vm::pedirDevolucion) {
+                            Icon(Icons.Filled.Replay, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text("Devolver para que la rehaga")
+                        }
+                    }
+                } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text("Nota: ", style = MaterialTheme.typography.titleSmall)
                         if (entrega.calificada && entrega.calificacion != null) NotaBadge(entrega.calificacion)
                         else Text("sin calificar", style = MaterialTheme.typography.bodySmall)
                     }
-                    if (!entrega.observacion.isNullOrBlank()) {
-                        Text("Observación: ${entrega.observacion}", style = MaterialTheme.typography.bodySmall)
-                    }
-                } else {
-                    // Punto 8: la nota se escribe SOLO con punto. Si el teclado pone coma, se cambia por punto.
-                    OutlinedTextField(
-                        value = notaTexto,
-                        onValueChange = { notaTexto = Notas.limpiarEntrada(it); notaError = false },
-                        label = { Text("Calificación (1.0 – 7.0)") },
-                        placeholder = { Text("Ej: 6.5") },
-                        isError = notaError,
-                        supportingText = {
-                            Text(
-                                if (notaError) "Ingresa una nota entre 1.0 y 7.0 usando punto (ej: 5.8)"
-                                else "Se escribe con punto, no con coma"
-                            )
-                        },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        singleLine = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    OutlinedTextField(
-                        value = observacion,
-                        onValueChange = { observacion = it },
-                        label = { Text("Observación (opcional)") },
-                        minLines = 2,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    if (!entrega.observacion.isNullOrBlank()) Text("Observación: ${entrega.observacion}", style = MaterialTheme.typography.bodySmall)
                 }
             }
         },
         confirmButton = {
-            if (soloLectura) {
-                TextButton(onClick = onDismiss) { Text("Cerrar") }
+            if (estado.puedeCalificar) {
+                Button(onClick = vm::guardarCalificacion, enabled = !estado.guardando) { Text("Guardar nota") }
             } else {
-                Button(onClick = {
-                    val nota = Notas.parsear(notaTexto)
-                    if (nota == null) notaError = true else onGuardar(nota, observacion)
-                }) {
-                    Text("Guardar")
-                }
+                TextButton(onClick = vm::cerrarDetalle) { Text("Cerrar") }
             }
         },
         dismissButton = {
-            if (!soloLectura) {
-                TextButton(onClick = onDismiss) { Text("Cancelar") }
-            }
+            if (estado.puedeCalificar) TextButton(onClick = vm::cerrarDetalle) { Text("Cancelar") }
         }
     )
 }

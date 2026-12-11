@@ -1,33 +1,35 @@
-# Gradle files
+# ---------- Android Studio / Gradle ----------
 .gradle/
+.kotlin/
 build/
-
-# Local configuration file (sdk path, etc)
 local.properties
-
-# Log/OS Files
 *.log
-
-# Android Studio generated files and folders
 captures/
 .externalNativeBuild/
 .cxx/
-*.apk
 output.json
-
-# IntelliJ
 *.iml
 .idea/
 misc.xml
 deploymentTargetDropDown.xml
 render.experimental.xml
-
-# Keystore files
-*.jks
-*.keystore
-
-# Google Services (e.g. APIs or Firebase)
+*.hprof
 google-services.json
 
-# Android Profiling
-*.hprof
+# ---------- APK ----------
+# Solo se sube el APK release firmado que va en la carpeta apk/ (lo pide la pauta)
+*.apk
+*.aab
+!apk/*.apk
+
+# ---------- Keystore ----------
+# En un proyecto real la llave NO se sube. La pauta pide entregar el .jks,
+# así que se permite SOLO el que está en Aplic_Movil_Didact/keystore/
+*.jks
+*.keystore
+!Aplic_Movil_Didact/keystore/*.jks
+
+# ---------- Microservicios (Maven + H2) ----------
+microservicios/**/target/
+microservicios/**/data/
+microservicios/**/.mvn/wrapper/maven-wrapper.jar

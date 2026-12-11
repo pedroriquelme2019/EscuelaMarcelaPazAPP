@@ -1,252 +1,232 @@
 package com.example.aplic_movil_didact.ui.screens
 
-import android.net.Uri
+import android.provider.OpenableColumns
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.AttachFile
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudUpload
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.PhotoCamera
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ElevatedCard
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.example.aplic_movil_didact.data.entity.EntregaEntity
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.aplic_movil_didact.data.local.entity.EntregaEntity
+import com.example.aplic_movil_didact.di.AppViewModelProvider
+import com.example.aplic_movil_didact.ui.components.BotonCargando
+import com.example.aplic_movil_didact.ui.components.CampoTexto
 import com.example.aplic_movil_didact.ui.components.EstadoChip
+import com.example.aplic_movil_didact.ui.components.FotoMiniatura
 import com.example.aplic_movil_didact.ui.components.NotaBadge
+import com.example.aplic_movil_didact.ui.components.rememberTomarFoto
+import com.example.aplic_movil_didact.ui.components.sacudir
 import com.example.aplic_movil_didact.utils.formatoFecha
-import com.example.aplic_movil_didact.viewmodels.ContentViewModel
-import com.example.aplic_movil_didact.viewmodels.SesionUsuario
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
+import com.example.aplic_movil_didact.viewmodels.TareaViewModel
 
-/** Envoltorio para distinguir "cargando" (null) de "no hay entrega" (Carga(null)). */
-private data class CargaEntrega(val entrega: EntregaEntity?)
-
+/**
+ * Entrega de una tarea. Además de escribir, el estudiante puede:
+ * - adjuntar un archivo (selector de documentos del sistema)
+ * - sacar una foto del cuaderno con la CÁMARA (recurso nativo)
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskScreen(
-    tareaTitle: String,
+    tareaTitulo: String,
     asignatura: String,
-    unidadTitulo: String,
-    sesion: SesionUsuario,
-    contentViewModel: ContentViewModel,
-    onBack: () -> Unit
+    unidad: String,
+    onVolver: () -> Unit,
+    vm: TareaViewModel = viewModel(factory = AppViewModelProvider.Factory)
 ) {
-    var respuesta by rememberSaveable { mutableStateOf("") }
-    var archivoUri by rememberSaveable { mutableStateOf<Uri?>(null) }
-    var nombreArchivo by rememberSaveable { mutableStateOf<String?>(null) }
-    var enviando by remember { mutableStateOf(false) }
-    val snackbarHostState = remember { SnackbarHostState() }
-    val scope = rememberCoroutineScope()
-
-    // Punto 7: se consulta en la BD si este estudiante ya entregó esta tarea.
-    // Así el bloqueo se mantiene aunque salga de la pantalla, cierre sesión o cierre la app.
-    val carga by remember(sesion.email, asignatura, unidadTitulo, tareaTitle) {
-        contentViewModel.getEntregaDeEstudiante(sesion.email, asignatura, unidadTitulo, tareaTitle)
-            .map { CargaEntrega(it) }
-    }.collectAsStateWithLifecycle(initialValue = null)
-
+    LaunchedEffect(tareaTitulo, asignatura, unidad) { vm.cargar(tareaTitulo, asignatura, unidad) }
+    val estado by vm.uiState.collectAsStateWithLifecycle()
+    val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
 
-    // --- RECURSO DISPOSITIVO 1: Acceso al Sistema de Archivos / Almacenamiento ---
-    val filePicker = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument(),
-        onResult = { uri ->
-            uri?.let {
-                archivoUri = it
-                val cursor = context.contentResolver.query(it, null, null, null, null)
-                cursor?.use { c ->
-                    val nameIndex = c.getColumnIndex(android.provider.OpenableColumns.DISPLAY_NAME)
-                    if (c.moveToFirst() && nameIndex >= 0) {
-                        nombreArchivo = c.getString(nameIndex)
-                    }
-                }
-            }
+    LaunchedEffect(estado.mensaje, estado.mensajeError) {
+        val mensaje = estado.mensajeError ?: estado.mensaje
+        if (mensaje != null) {
+            snackbar.showSnackbar(mensaje)
+            vm.mensajeMostrado()
         }
+    }
+
+    // Selector de archivos del sistema (Storage Access Framework: no necesita permisos)
+    val selectorArchivo = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            var nombre: String? = null
+            context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                val indice = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (cursor.moveToFirst() && indice >= 0) nombre = cursor.getString(indice)
+            }
+            vm.onArchivoSeleccionado(nombre ?: "archivo_adjunto")
+        }
+    }
+
+    // Cámara: pide permiso si hace falta y guarda la foto en la carpeta privada de la app
+    val tomarFoto = rememberTomarFoto(
+        prefijo = "tarea",
+        onFoto = vm::onFotoTomada,
+        onPermiso = vm::onPermisoCamara
     )
 
-    // --- RECURSO DISPOSITIVO 2: Motor de Vibración Háptica ---
-    val haptic = LocalHapticFeedback.current
-
     Scaffold(
-        snackbarHost = { SnackbarHost(snackbarHostState) },
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
-                title = { Text(tareaTitle) },
+                title = { Text(tareaTitulo) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = onVolver) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Volver")
                     }
                 }
             )
         }
     ) { innerPadding ->
-        // --- ANIMACIÓN 1 (IE 2.2.2): Transición fluida entre cargando / formulario / ya entregada ---
+        // Transición entre cargando / formulario / ya entregada
         AnimatedContent(
-            targetState = carga,
-            transitionSpec = {
-                (fadeIn() + slideInVertically(initialOffsetY = { 40 })) togetherWith fadeOut()
+            targetState = when {
+                estado.cargando -> 0
+                estado.entregaExistente == null -> 1
+                else -> 2
             },
-            contentKey = { c -> when { c == null -> 0; c.entrega == null -> 1; else -> 2 } },
+            transitionSpec = { (fadeIn() + slideInVertically(initialOffsetY = { 40 })) togetherWith fadeOut() },
             label = "estadoTarea",
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-        ) { estado ->
-            when {
-                estado == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
-                }
-
-                // Ya entregada: se muestra en modo lectura y NO se puede volver a subir
-                estado.entrega != null -> EntregaRealizada(entrega = estado.entrega, onBack = onBack)
-
+            modifier = Modifier.fillMaxSize().padding(innerPadding)
+        ) { vista ->
+            when (vista) {
+                0 -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                2 -> estado.entregaExistente?.let { EntregaRealizada(it, onVolver) }
                 else -> Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .imePadding()
+                        .verticalScroll(rememberScrollState())
                         .padding(16.dp)
-                        .verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                        .sacudir(estado.intentosFallidos),
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    // Info de asignatura
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        shape = MaterialTheme.shapes.small
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .padding(10.dp)
-                                .fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                Icons.Filled.School,
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.primary
-                            )
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(asignatura, style = MaterialTheme.typography.labelMedium)
-                                Text(
-                                    unidadTitulo,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small) {
+                        Row(modifier = Modifier.padding(10.dp).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Icon(Icons.Filled.School, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Column {
+                                Text("${estado.asignatura} · ${estado.unidad}", style = MaterialTheme.typography.labelMedium)
+                                Text("Entregando como: ${estado.estudianteNombre}", style = MaterialTheme.typography.labelSmall)
                             }
                         }
                     }
+                    Text(estado.descripcion, style = MaterialTheme.typography.bodyLarge)
 
-                    // Punto 6: el estudiante ya no elige "qué alumno es" (eso era opción de profe).
-                    // Se usa el usuario que inició sesión.
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(
-                            Icons.Filled.Person,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            "Entregando como: ${sesion.nombre}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    Text("Tu respuesta", style = MaterialTheme.typography.titleMedium)
-
-                    OutlinedTextField(
-                        value = respuesta,
-                        onValueChange = { respuesta = it },
-                        placeholder = { Text("Escribe tu respuesta aquí...") },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 160.dp),
-                        minLines = 6,
-                        shape = RoundedCornerShape(8.dp)
+                    CampoTexto(
+                        valor = estado.respuesta,
+                        onCambio = vm::onRespuestaChange,
+                        etiqueta = "Tu respuesta",
+                        icono = Icons.Filled.Edit,
+                        error = estado.respuestaError,
+                        ayuda = "Palabras: ${estado.palabras}",
+                        placeholder = "Escribe tu respuesta aquí...",
+                        lineas = 6
                     )
 
-                    Text(
-                        text = "Palabras: ${if (respuesta.isBlank()) 0 else respuesta.trim().split(Regex("\\s+")).size}",
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    // Carga de archivo
+                    // Adjuntos: foto del cuaderno (cámara) o archivo
                     Surface(
                         modifier = Modifier.fillMaxWidth(),
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(12.dp),
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
                     ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            if (archivoUri == null) {
-                                Icon(
-                                    Icons.Filled.Upload,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(40.dp),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    "Adjuntar archivo",
-                                    style = MaterialTheme.typography.titleSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                Text(
-                                    "Tamaño máximo: 2.560 MB",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                                OutlinedButton(onClick = { filePicker.launch(arrayOf("*/*")) }) {
+                        Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Text("Adjuntos", style = MaterialTheme.typography.titleSmall)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                OutlinedButton(onClick = tomarFoto, modifier = Modifier.weight(1f)) {
+                                    Icon(Icons.Filled.PhotoCamera, contentDescription = null, modifier = Modifier.size(18.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(if (estado.fotoPath == null) "Foto del cuaderno" else "Otra foto")
+                                }
+                                OutlinedButton(onClick = { selectorArchivo.launch(arrayOf("*/*")) }, modifier = Modifier.weight(1f)) {
                                     Icon(Icons.Filled.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Cargar un archivo")
+                                    Text("Archivo")
                                 }
-                            } else {
-                                Icon(
-                                    Icons.Filled.CheckCircle,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(40.dp),
-                                    tint = MaterialTheme.colorScheme.primary
-                                )
-                                Text(
-                                    text = nombreArchivo ?: "Archivo seleccionado",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    textAlign = TextAlign.Center
-                                )
-                                TextButton(onClick = { archivoUri = null; nombreArchivo = null }) {
-                                    Text("Quitar archivo")
+                            }
+                            AnimatedVisibility(visible = estado.permisoCamaraDenegado) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(6.dp))
+                                    Text(
+                                        "Sin permiso de cámara. Puedes darlo en Ajustes del teléfono > Apps > MPAZ PRO.",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                            estado.fotoPath?.let { ruta ->
+                                Box {
+                                    FotoMiniatura(ruta, modifier = Modifier.fillMaxWidth().height(180.dp))
+                                    IconButton(onClick = vm::quitarFoto, modifier = Modifier.align(Alignment.TopEnd)) {
+                                        Icon(Icons.Filled.Close, contentDescription = "Quitar foto", tint = MaterialTheme.colorScheme.error)
+                                    }
+                                }
+                            }
+                            estado.nombreArchivo?.let { nombre ->
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(Icons.Filled.AttachFile, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(nombre, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
+                                    IconButton(onClick = vm::quitarArchivo) {
+                                        Icon(Icons.Filled.Close, contentDescription = "Quitar archivo")
+                                    }
                                 }
                             }
                         }
@@ -257,140 +237,76 @@ fun TaskScreen(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.error
                     )
-
-                    // --- ANIMACIÓN 2 (IE 2.2.2): Efecto Spring/Rebote en el botón ---
-                    val btnInteraction = remember { MutableInteractionSource() }
-                    val btnPressed by btnInteraction.collectIsPressedAsState()
-                    val btnScale by animateFloatAsState(
-                        targetValue = if (btnPressed) 0.94f else 1f,
-                        animationSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium),
-                        label = "btnScale"
+                    BotonCargando(
+                        texto = "Entregar tarea",
+                        cargando = estado.enviando,
+                        onClick = vm::entregar,
+                        icono = Icons.AutoMirrored.Filled.Send,
+                        modifier = Modifier.fillMaxWidth().height(50.dp)
                     )
-
-                    Button(
-                        interactionSource = btnInteraction,
-                        onClick = {
-                            // Activa la vibración háptica del dispositivo
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            enviando = true
-                            contentViewModel.entregarTarea(
-                                estudianteEmail = sesion.email,
-                                estudianteNombre = sesion.nombre,
-                                asignatura = asignatura,
-                                unidadTitulo = unidadTitulo,
-                                tareaTitle = tareaTitle,
-                                respuestaTexto = respuesta,
-                                nombreArchivo = nombreArchivo
-                            ) { guardada ->
-                                enviando = false
-                                if (!guardada) {
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar("Esta tarea ya estaba entregada, no se puede volver a subir.")
-                                    }
-                                }
-                                // Si se guardó, el Flow de la BD cambia solo a la vista "Tarea entregada"
-                            }
-                        },
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .graphicsLayer {
-                                scaleX = btnScale
-                                scaleY = btnScale
-                            },
-                        enabled = !enviando && (respuesta.isNotBlank() || archivoUri != null)
-                    ) {
-                        if (enviando) {
-                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
-                        } else {
-                            Icon(Icons.AutoMirrored.Filled.Send, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("Entregar tarea")
-                        }
-                    }
                 }
             }
         }
     }
 }
 
-/** Vista de solo lectura cuando la tarea ya fue entregada (punto 7). */
+/** Vista de solo lectura cuando la tarea ya fue entregada (no se puede volver a subir). */
 @Composable
-private fun EntregaRealizada(entrega: EntregaEntity, onBack: () -> Unit) {
+private fun EntregaRealizada(entrega: EntregaEntity, onVolver: () -> Unit) {
     Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Spacer(modifier = Modifier.height(8.dp))
         Icon(
-            Icons.Filled.CheckCircle,
+            if (entrega.pendiente) Icons.Filled.CloudUpload else Icons.Filled.CheckCircle,
             contentDescription = null,
             modifier = Modifier.size(72.dp),
             tint = MaterialTheme.colorScheme.primary
         )
-        Text("¡Tarea entregada!", style = MaterialTheme.typography.headlineSmall)
         Text(
-            "Entregada el ${formatoFecha(entrega.fechaEntrega)}",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            if (entrega.pendiente) "Tarea guardada en el teléfono" else "¡Tarea entregada!",
+            style = MaterialTheme.typography.headlineSmall
         )
-
-        // Nota (si el docente ya la revisó)
+        Text(
+            if (entrega.pendiente) "Se enviará sola apenas vuelva la conexión con el servidor."
+            else "Entregada el ${formatoFecha(entrega.fechaEntrega)}",
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
         if (entrega.calificada && entrega.calificacion != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("Tu nota: ", style = MaterialTheme.typography.titleMedium)
                 NotaBadge(entrega.calificacion, grande = true)
             }
             if (!entrega.observacion.isNullOrBlank()) {
-                Text(
-                    "Comentario del docente: ${entrega.observacion}",
-                    style = MaterialTheme.typography.bodyMedium,
-                    textAlign = TextAlign.Center
-                )
+                Text("Comentario del docente: ${entrega.observacion}", textAlign = TextAlign.Center)
             }
         } else {
-            EstadoChip(
-                "En revisión por el docente",
-                MaterialTheme.colorScheme.tertiaryContainer,
-                MaterialTheme.colorScheme.onTertiaryContainer
-            )
+            EstadoChip("En revisión por el docente", MaterialTheme.colorScheme.tertiaryContainer, MaterialTheme.colorScheme.onTertiaryContainer)
         }
-
         ElevatedCard(modifier = Modifier.fillMaxWidth()) {
             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text("Tu respuesta", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Text(
-                    entrega.respuestaTexto.ifBlank { "(sin texto)" },
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                if (entrega.nombreArchivo != null) {
+                Text(entrega.respuestaTexto.ifBlank { "(sin texto)" }, style = MaterialTheme.typography.bodyMedium)
+                entrega.fotoPath?.let { FotoMiniatura(it, modifier = Modifier.fillMaxWidth().height(180.dp)) }
+                entrega.nombreArchivo?.let {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.AttachFile, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(modifier = Modifier.width(4.dp))
-                        Text(entrega.nombreArchivo, style = MaterialTheme.typography.bodySmall)
+                        Text(it, style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
         }
-
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceVariant,
-            shape = MaterialTheme.shapes.small,
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
             Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    "Esta tarea ya fue entregada y no se puede volver a subir.",
-                    style = MaterialTheme.typography.bodySmall
-                )
+                Text("Esta tarea ya fue entregada y no se puede volver a subir.", style = MaterialTheme.typography.bodySmall)
             }
         }
-
-        OutlinedButton(onClick = onBack) { Text("Volver") }
+        OutlinedButton(onClick = onVolver) { Text("Volver") }
     }
 }

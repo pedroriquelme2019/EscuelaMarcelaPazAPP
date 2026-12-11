@@ -1,56 +1,69 @@
 package com.example.aplic_movil_didact.ui.theme
 
 import android.app.Activity
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
-import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
-private val DarkColorScheme = darkColorScheme(
-    primary = Blue80,
-    secondary = BlueGrey80,
-    tertiary = Green80
+private val EsquemaClaro = lightColorScheme(
+    primary = AzulMarcela,
+    onPrimary = Color.White,
+    primaryContainer = AzulMarcelaClaro,
+    onPrimaryContainer = AzulNoche,
+    secondary = AmarilloLapiz,
+    onSecondary = Tinta,
+    secondaryContainer = AmarilloSuave,
+    onSecondaryContainer = Color(0xFF3D2E00),
+    tertiary = VerdePizarra,
+    onTertiary = Color.White,
+    tertiaryContainer = VerdeSuave,
+    onTertiaryContainer = Color(0xFF0A3524),
+    background = Papel,
+    onBackground = Tinta,
+    surface = Papel,
+    onSurface = Tinta
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = Blue40,
-    secondary = BlueGrey40,
-    tertiary = Green40
+private val EsquemaOscuro = darkColorScheme(
+    primary = AzulMarcelaOscuro,
+    onPrimary = AzulNoche,
+    primaryContainer = Color(0xFF173B6B),
+    onPrimaryContainer = AzulMarcelaClaro,
+    secondary = AmarilloLapizOscuro,
+    onSecondary = Color(0xFF3D2E00),
+    secondaryContainer = Color(0xFF5C4600),
+    onSecondaryContainer = AmarilloSuave,
+    tertiary = VerdePizarraOscuro,
+    onTertiary = Color(0xFF00382A),
+    tertiaryContainer = Color(0xFF1B5E45),
+    onTertiaryContainer = VerdeSuave,
+    background = FondoOscuro,
+    surface = FondoOscuro
 )
 
+/**
+ * Tema propio del equipo. Se desactivó el "color dinámico" de Android 12+
+ * para que la app SIEMPRE use los colores de la escuela (personalización visual).
+ */
 @Composable
-fun Aplic_Movil_DidactTheme(
+fun MpazTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
     content: @Composable () -> Unit
 ) {
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
+    val colorScheme = if (darkTheme) EsquemaOscuro else EsquemaClaro
     val view = LocalView.current
     if (!view.isInEditMode) {
         SideEffect {
             val window = (view.context as Activity).window
-            window.statusBarColor = colorScheme.primary.toArgb()
             WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = !darkTheme
         }
     }
-
     MaterialTheme(
         colorScheme = colorScheme,
         typography = Typography,

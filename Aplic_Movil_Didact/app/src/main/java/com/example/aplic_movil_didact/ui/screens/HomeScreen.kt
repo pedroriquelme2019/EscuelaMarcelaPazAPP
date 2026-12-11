@@ -44,6 +44,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.aplic_movil_didact.data.local.entity.AsignaturaEntity
 import com.example.aplic_movil_didact.di.AppViewModelProvider
@@ -51,6 +55,14 @@ import com.example.aplic_movil_didact.domain.model.Usuario
 import com.example.aplic_movil_didact.ui.components.AvatarUsuario
 import com.example.aplic_movil_didact.ui.components.EstadoChip
 import com.example.aplic_movil_didact.viewmodels.HomeViewModel
+<<<<<<< HEAD
+=======
+=======
+import com.example.aplic_movil_didact.data.entity.AsignaturaEntity
+import com.example.aplic_movil_didact.viewmodels.ContentViewModel
+import com.example.aplic_movil_didact.viewmodels.SesionUsuario
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -115,6 +127,10 @@ fun HomeScreen(
                     onReintentar = { vm.cargarFeriados(forzar = true) }
                 )
             }
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
             item(key = "titulo") {
                 Text(
                     if (estado.puedeHabilitar) "Asignaturas del curso (toca el ojo para habilitar)" else "Asignaturas",
@@ -126,11 +142,39 @@ fun HomeScreen(
                     Box(modifier = Modifier.fillMaxWidth().height(80.dp), contentAlignment = Alignment.Center) {
                         CircularProgressIndicator()
                     }
+<<<<<<< HEAD
+=======
                 }
             } else if (estado.asignaturas.isEmpty()) {
                 item(key = "vacio") {
                     Text("No hay asignaturas habilitadas por ahora.", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
+            }
+            items(estado.asignaturas, key = { it.id }) { asignatura ->
+                AsignaturaCard(
+                    asignatura = asignatura,
+                    puedeHabilitar = estado.puedeHabilitar,
+                    modifier = Modifier.animateItem(),
+                    onClick = { onAbrirAsignatura(asignatura.id, asignatura.nombre) },
+                    onToggle = { vm.toggleAsignatura(asignatura) }
+                )
+=======
+        } else {
+            LazyColumn(
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier.padding(innerPadding)
+            ) {
+                // Calendario institucional
+                item(key = "calendario") {
+                    CalendarioInstitucionalCard(feriados = estadoRemoto.feriados)
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
+                }
+            } else if (estado.asignaturas.isEmpty()) {
+                item(key = "vacio") {
+                    Text("No hay asignaturas habilitadas por ahora.", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
             }
             items(estado.asignaturas, key = { it.id }) { asignatura ->
                 AsignaturaCard(
@@ -206,8 +250,27 @@ private fun AsignaturaCard(
                     )
                 }
             } else {
+<<<<<<< HEAD
                 Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+=======
+<<<<<<< HEAD
+                Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+=======
+                Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
             }
         }
     }
 }
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+=======
+
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30

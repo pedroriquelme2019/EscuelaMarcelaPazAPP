@@ -38,11 +38,28 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+<<<<<<< HEAD
 import com.example.aplic_movil_didact.ui.theme.AzulNota
 import com.example.aplic_movil_didact.ui.theme.RojoNota
 import com.example.aplic_movil_didact.utils.Notas
 
 fun colorNota(nota: Float): Color = if (Notas.estaAprobada(nota)) AzulNota else RojoNota
+=======
+<<<<<<< HEAD
+import com.example.aplic_movil_didact.ui.theme.AzulNota
+import com.example.aplic_movil_didact.ui.theme.RojoNota
+import com.example.aplic_movil_didact.utils.Notas
+
+fun colorNota(nota: Float): Color = if (Notas.estaAprobada(nota)) AzulNota else RojoNota
+=======
+import com.example.aplic_movil_didact.utils.Notas
+
+private val AzulNota = Color(0xFF1565C0)
+private val RojoNota = Color(0xFFC62828)
+
+fun colorNota(nota: Float): Color = if (nota >= Notas.APROBACION) AzulNota else RojoNota
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 
 /** Nota con color: azul si aprueba, rojo si está bajo 4.0 (como en el libro de clases). */
 @Composable
@@ -76,6 +93,10 @@ fun EstadoChip(texto: String, container: Color, content: Color, modifier: Modifi
     }
 }
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 /** Botón con efecto rebote al presionarlo (animación funcional). */
 @Composable
 fun BotonRebote(
@@ -180,6 +201,12 @@ fun BannerSinConexion(modifier: Modifier = Modifier) {
         }
     }
 }
+<<<<<<< HEAD
+=======
+=======
+
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 
 @Composable
 fun ConfirmarCerrarSesionDialog(onConfirmar: () -> Unit, onCancelar: () -> Unit) {

@@ -22,6 +22,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.ChevronRight
@@ -53,6 +57,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+<<<<<<< HEAD
+=======
+=======
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -72,10 +85,25 @@ import com.example.aplic_movil_didact.ui.components.FotoMiniatura
 import com.example.aplic_movil_didact.ui.components.NotaBadge
 import com.example.aplic_movil_didact.utils.Notas
 import com.example.aplic_movil_didact.utils.formatoFecha
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 import com.example.aplic_movil_didact.viewmodels.FiltroEstado
 import com.example.aplic_movil_didact.viewmodels.FiltroTarea
 import com.example.aplic_movil_didact.viewmodels.RevisionUiState
 import com.example.aplic_movil_didact.viewmodels.RevisionViewModel
+<<<<<<< HEAD
+=======
+=======
+import com.example.aplic_movil_didact.viewmodels.ContentViewModel
+
+/** Si viene un filtro, la pantalla muestra solo las entregas de esa tarea (botón "Revisar"). */
+data class FiltroTarea(val tareaTitle: String, val asignatura: String, val unidadTitulo: String)
+
+private enum class FiltroEstado(val label: String) { TODAS("Todas"), PENDIENTES("Por revisar"), CALIFICADAS("Calificadas") }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 
 /**
  * Revisión de avances.
@@ -96,10 +124,28 @@ fun MonitoreoScreen(
     val snackbar = remember { SnackbarHostState() }
     val resumen = estado.resumen
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
     LaunchedEffect(estado.mensaje) {
         estado.mensaje?.let {
             snackbar.showSnackbar(it)
             vm.mensajeMostrado()
+<<<<<<< HEAD
+=======
+=======
+    var entregaSeleccionadaId by rememberSaveable { mutableStateOf<Int?>(null) }
+    var filtroEstadoNombre by rememberSaveable { mutableStateOf(FiltroEstado.TODAS.name) }
+    val filtroEstado = FiltroEstado.valueOf(filtroEstadoNombre)
+    val entregaSeleccionada = todas.firstOrNull { it.id == entregaSeleccionadaId }
+
+    val entregas = remember(todas, filtro) {
+        if (filtro == null) todas
+        else todas.filter {
+            it.tareaTitle == filtro.tareaTitle && it.asignatura == filtro.asignatura && it.unidadTitulo == filtro.unidadTitulo
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
         }
     }
 
@@ -172,7 +218,19 @@ fun MonitoreoScreen(
             item(key = "filtros") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     FiltroEstado.entries.forEach { f ->
+<<<<<<< HEAD
                         FilterChip(selected = estado.filtroEstado == f, onClick = { vm.cambiarFiltro(f) }, label = { Text(f.etiqueta) })
+=======
+<<<<<<< HEAD
+                        FilterChip(selected = estado.filtroEstado == f, onClick = { vm.cambiarFiltro(f) }, label = { Text(f.etiqueta) })
+=======
+                        FilterChip(
+                            selected = filtroEstado == f,
+                            onClick = { filtroEstadoNombre = f.name },
+                            label = { Text(f.label) }
+                        )
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
                     }
                 }
             }
@@ -204,13 +262,25 @@ fun MonitoreoScreen(
                         entrega = entrega,
                         mostrarTarea = filtro == null,
                         modifier = Modifier.animateItem(),
+<<<<<<< HEAD
                         onClick = { vm.seleccionar(entrega) }
+=======
+<<<<<<< HEAD
+                        onClick = { vm.seleccionar(entrega) }
+=======
+                        onClick = { entregaSeleccionadaId = entrega.id }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
                     )
                 }
             }
         }
     }
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
     if (estado.entregaSeleccionada != null) {
         DetalleEntregaDialog(estado = estado, vm = vm)
     }
@@ -222,6 +292,20 @@ fun MonitoreoScreen(
             icono = Icons.Filled.Replay,
             onConfirmar = vm::confirmarDevolucion,
             onCancelar = vm::cancelarDevolucion
+<<<<<<< HEAD
+=======
+=======
+    entregaSeleccionada?.let { entrega ->
+        CalificacionDialog(
+            entrega = entrega,
+            soloLectura = !puedeCalificar,
+            onDismiss = { entregaSeleccionadaId = null },
+            onGuardar = { nota, obs ->
+                contentViewModel.calificarEntrega(entrega, nota, obs)
+                entregaSeleccionadaId = null
+            }
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
         )
     }
 }
@@ -273,8 +357,26 @@ private fun EntregaCard(entrega: EntregaEntity, mostrarTarea: Boolean, modifier:
 }
 
 @Composable
+<<<<<<< HEAD
 private fun DetalleEntregaDialog(estado: RevisionUiState, vm: RevisionViewModel) {
     val entrega = estado.entregaSeleccionada ?: return
+=======
+<<<<<<< HEAD
+private fun DetalleEntregaDialog(estado: RevisionUiState, vm: RevisionViewModel) {
+    val entrega = estado.entregaSeleccionada ?: return
+=======
+private fun CalificacionDialog(
+    entrega: EntregaEntity,
+    soloLectura: Boolean,
+    onDismiss: () -> Unit,
+    onGuardar: (Float, String) -> Unit
+) {
+    var notaTexto by rememberSaveable(entrega.id) { mutableStateOf(entrega.calificacion?.let { Notas.formato(it) } ?: "") }
+    var observacion by rememberSaveable(entrega.id) { mutableStateOf(entrega.observacion ?: "") }
+    var notaError by rememberSaveable(entrega.id) { mutableStateOf(false) }
+
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
     AlertDialog(
         onDismissRequest = vm::cerrarDetalle,
         title = { Text(if (estado.puedeCalificar) "Revisar entrega" else "Detalle de la entrega") },

@@ -54,7 +54,11 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "mpazpro_db"
                 )
+<<<<<<< HEAD
                     .fallbackToDestructiveMigration(dropAllTables = true)
+=======
+                    .fallbackToDestructiveMigration()
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
                     .addCallback(object : Callback() {
                         override fun onCreate(db: SupportSQLiteDatabase) {
                             super.onCreate(db)

@@ -24,12 +24,18 @@ La app Android consume los dos con Retrofit. Si están apagados, la app sigue fu
 
 ```bash
 cd microservicios/ms-usuarios
+<<<<<<< HEAD
 ./mvnw spring-boot:run
 ```
 
 En Windows: `mvnw.cmd spring-boot:run`. Después, en otra consola:
 
 ```bash
+=======
+./mvnw spring-boot:run        # en Windows: mvnw.cmd spring-boot:run
+
+# en otra consola
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 cd microservicios/ms-academico
 ./mvnw spring-boot:run
 ```

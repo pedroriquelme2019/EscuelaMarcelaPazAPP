@@ -1,5 +1,9 @@
 package com.example.aplic_movil_didact.ui.screens
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.EaseOutCubic
 import androidx.compose.animation.core.Spring
@@ -17,6 +21,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+<<<<<<< HEAD
+=======
+=======
+import androidx.compose.animation.*
+import androidx.compose.animation.core.*
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.layout.*
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -93,6 +106,10 @@ fun LoginScreen(
         formVisible = true
     }
 
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
     Scaffold(snackbarHost = { SnackbarHost(snackbar) }) { innerPadding ->
         Column(
             modifier = Modifier
@@ -103,12 +120,65 @@ fun LoginScreen(
                 .padding(24.dp),
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
+<<<<<<< HEAD
+=======
+=======
+    val logoScale by animateFloatAsState(
+        targetValue = if (logoVisible) 1f else 0.4f,
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
+        label = "logoScale"
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        AnimatedVisibility(
+            visible = logoVisible,
+            enter = fadeIn(animationSpec = tween(500)) + scaleIn(initialScale = 0.4f, animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy))
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
         ) {
             AnimatedVisibility(
                 visible = logoVisible,
                 enter = fadeIn(tween(500)) + scaleIn(
                     initialScale = 0.4f,
                     animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy)
+<<<<<<< HEAD
+=======
+                )
+<<<<<<< HEAD
+            ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    LogoMpaz(tamano = 110.dp)
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Text("MPAZ PRO 2°", style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.primary)
+                    Text(
+                        "Escuela Escritora Marcela Paz",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(28.dp))
+=======
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = "MPAZ PRO 2°",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Escuela Escritora Marcela Paz",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
                 )
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -125,6 +195,54 @@ fun LoginScreen(
 
             Spacer(modifier = Modifier.height(28.dp))
 
+<<<<<<< HEAD
+=======
+        AnimatedVisibility(
+            visible = formVisible,
+            enter = slideInVertically(
+                initialOffsetY = { it / 2 },
+                animationSpec = tween(500, easing = EaseOutCubic)
+            ) + fadeIn(animationSpec = tween(500))
+        ) {
+            Column {
+                OutlinedTextField(
+                    value = uiState.email,
+                    onValueChange = { loginViewModel.onEmailChange(it) },
+                    label = { Text("Correo electrónico") },
+                    leadingIcon = { Icon(Icons.Filled.Email, contentDescription = null) },
+                    isError = uiState.emailError != null,
+                    supportingText = { uiState.emailError?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                OutlinedTextField(
+                    value = uiState.password,
+                    onValueChange = { loginViewModel.onPasswordChange(it) },
+                    label = { Text("Contraseña") },
+                    leadingIcon = { Icon(Icons.Filled.Lock, contentDescription = null) },
+                    trailingIcon = {
+                        IconButton(onClick = { loginViewModel.togglePasswordVisibility() }) {
+                            Icon(
+                                if (uiState.passwordVisible) Icons.Filled.VisibilityOff else Icons.Filled.Visibility,
+                                contentDescription = null
+                            )
+                        }
+                    },
+                    visualTransformation = if (uiState.passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    isError = uiState.passwordError != null,
+                    supportingText = { uiState.passwordError?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
             AnimatedVisibility(
                 visible = formVisible,
                 enter = slideInVertically(initialOffsetY = { it / 2 }, animationSpec = tween(500, easing = EaseOutCubic)) +

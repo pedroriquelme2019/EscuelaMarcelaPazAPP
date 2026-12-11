@@ -36,7 +36,17 @@ import com.example.aplic_movil_didact.di.AppViewModelProvider
 import com.example.aplic_movil_didact.ui.components.EstadoChip
 import com.example.aplic_movil_didact.ui.components.EstadoVacio
 import com.example.aplic_movil_didact.ui.components.NotaBadge
+<<<<<<< HEAD
 import com.example.aplic_movil_didact.viewmodels.NotasViewModel
+=======
+<<<<<<< HEAD
+import com.example.aplic_movil_didact.viewmodels.NotasViewModel
+=======
+import com.example.aplic_movil_didact.utils.Notas
+import com.example.aplic_movil_didact.viewmodels.ContentViewModel
+import com.example.aplic_movil_didact.viewmodels.SesionUsuario
+>>>>>>> 97dda63e879ec39c2da64eae190423bd17401d61
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 
 /**
  * "Mis notas" (estudiante) y "Mi pupilo" (apoderado): la misma pantalla,

@@ -11,7 +11,11 @@ composeBom = "2024.09.00"
 materialIconsExtended = "1.7.8"
 navigationCompose = "2.7.7"
 coroutines = "1.8.1"
+<<<<<<< HEAD
 room = "2.7.2"
+=======
+room = "2.6.1"
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 retrofit = "2.11.0"
 okhttp = "4.12.0"
 mockk = "1.13.13"

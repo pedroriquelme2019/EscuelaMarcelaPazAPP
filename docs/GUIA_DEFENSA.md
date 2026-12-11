@@ -53,7 +53,11 @@ Apuntes para preparar la presentación y la defensa individual. Está ordenado p
 
 ### IE 3.2.1 · Pruebas unitarias ≥ 80 % (10 %)
 - 168 pruebas en `app/src/test` (JUnit, MockK, Kotest, coroutines-test).
+<<<<<<< HEAD
 - Cobertura de la lógica: **95,6 % de líneas** (`./gradlew jacocoTestReport`).
+=======
+- Cobertura de la lógica: **98,4 % de líneas** (`./gradlew jacocoTestReport`).
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 - `./gradlew jacocoCoverageVerification` falla si baja de 80 %.
 - Si lo revisan con **Run with Coverage** de Android Studio, esa vista suma también las pantallas Compose (que no son lógica). Ahí hay que mostrar los paquetes `viewmodels`, `data`, `domain` y `utils`, que están sobre 95 %, o abrir el reporte de JaCoCo.
 

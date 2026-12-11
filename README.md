@@ -207,19 +207,30 @@ Otras medidas: tráfico **HTTPS obligatorio** salvo hacia el servidor local de d
 ## 8. Cómo ejecutar el proyecto
 
 ### Requisitos
+<<<<<<< HEAD
 - Android Studio actualizado (el proyecto usa AGP 9.1, Gradle 9.3, Kotlin 2.2 y Room 2.7) con un emulador de Android 7.0 (API 24) o superior.
+=======
+- Android Studio actualizado (el proyecto usa AGP 8.13, el mismo que ya traía) con un emulador de Android 7.0 (API 24) o superior.
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 - Java 17+ para los microservicios (sirve el que trae Android Studio).
 
 ### Paso 1: levantar los microservicios
 En Windows, doble clic en `microservicios/iniciar-microservicios.bat` (abre una ventana por microservicio). O por consola:
 
 ```bash
+<<<<<<< HEAD
 cd microservicios/ms-usuarios && ./mvnw spring-boot:run
 cd microservicios/ms-academico && ./mvnw spring-boot:run
 ```
 
 En Windows se usa `mvnw.cmd spring-boot:run`, cada uno en su propia consola.
 
+=======
+cd microservicios/ms-usuarios && ./mvnw spring-boot:run     # Windows: mvnw.cmd spring-boot:run
+cd microservicios/ms-academico && ./mvnw spring-boot:run
+```
+
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 La primera vez demora porque descarga Maven y las dependencias. Están listos cuando <http://localhost:8081/api/salud> y <http://localhost:8082/api/salud> responden `OK`.
 
 ### Paso 2: correr la app
@@ -254,6 +265,7 @@ El emulador llega al computador por `10.0.2.2`, por eso las URLs de `build.gradl
 
 Herramientas: **JUnit 4**, **MockK**, **Kotest assertions**, **kotlinx-coroutines-test** y dobles de prueba propios (DAOs y APIs en memoria en `testutil/`).
 
+<<<<<<< HEAD
 Desde la carpeta `Aplic_Movil_Didact` (en Windows se puede escribir `gradlew` en vez de `./gradlew`):
 
 | Comando | Qué hace |
@@ -267,6 +279,20 @@ Reporte: `Aplic_Movil_Didact/app/build/reports/jacoco/jacocoTestReport/html/inde
 La cobertura se mide sobre el **código lógico** (ViewModels, repositorios, dominio, validaciones, sincronización y utilidades). No se cuentan las pantallas Compose, la implementación Android de los recursos nativos, la inyección de dependencias ni el código generado. **Resultado: 95,6 % de líneas cubiertas** (94,4 % de instrucciones, 84,3 % de ramas).
 
 En Android Studio también se puede: clic derecho en la carpeta `test` → **Run 'Tests in ...' with Coverage**. Esa vista mide todos los paquetes, incluidas las pantallas; para ver la cobertura de la lógica hay que mirar los paquetes `viewmodels`, `data`, `domain` y `utils` (todos sobre 89 %).
+=======
+```bash
+cd Aplic_Movil_Didact
+./gradlew testDebugUnitTest                 # corre las pruebas
+./gradlew jacocoTestReport                  # pruebas + reporte de cobertura
+./gradlew jacocoCoverageVerification        # falla si la cobertura de líneas baja de 80%
+```
+
+Reporte: `Aplic_Movil_Didact/app/build/reports/jacoco/jacocoTestReport/html/index.html`.
+
+La cobertura se mide sobre el **código lógico** (ViewModels, repositorios, dominio, validaciones, sincronización y utilidades). No se cuentan las pantallas Compose, la implementación Android de los recursos nativos, la inyección de dependencias ni el código generado. **Resultado: 98,4 % de líneas cubiertas** (96,5 % de instrucciones, 85 % de ramas).
+
+En Android Studio también se puede: clic derecho en la carpeta `test` → **Run 'Tests in ...' with Coverage**. Esa vista mide todos los paquetes, incluidas las pantallas; para ver la cobertura de la lógica hay que mirar los paquetes `viewmodels`, `data`, `domain` y `utils` (todos sobre 95 %).
+>>>>>>> fdc0e4a06338fd67955b9bfdbe13db134ed79c30
 
 Los microservicios tienen sus propias pruebas de integración (24, con MockMvc y H2 en memoria): `./mvnw test` dentro de cada uno.
 

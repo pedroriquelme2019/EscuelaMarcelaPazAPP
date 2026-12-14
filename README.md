@@ -309,4 +309,4 @@ Para comprobar la firma: `apksigner verify --print-certs apk/MPAZ-PRO-2-release.
 | Integrante | Commits principales |
 |---|---|
 | Viktor | *(completar con los commits del historial)* |
-| *(compañero)* | *(completar)* |
+| Pedro | *(completar)* |

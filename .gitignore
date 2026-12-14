@@ -21,6 +21,8 @@ google-services.json
 *.apk
 *.aab
 !apk/*.apk
+# Carpeta que crea "Generate Signed APK" de Android Studio (el APK final se copia a apk/)
+Aplic_Movil_Didact/app/release/
 
 # ---------- Keystore ----------
 # En un proyecto real la llave NO se sube. La pauta pide entregar el .jks,

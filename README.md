@@ -14,8 +14,8 @@ La app funciona aunque el servidor esté caído: trabaja con lo guardado en el t
 
 | Integrante | Usuario GitHub | Responsable principal de |
 |---|---|---|
-| Viktor *(completar apellido)* | *(completar)* | *(completar)* |
-| *(nombre del compañero)* | *(completar)* | *(completar)* |
+| Viktor Arredondo | *(completar)* | *(completar)* |
+| Pedro Riquelme | *(completar)* | *(completar)* |
 
 > El historial de commits de este repositorio muestra el aporte de cada integrante (ver sección 12).
 
